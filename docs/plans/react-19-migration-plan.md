@@ -66,29 +66,50 @@ Every PR runs these. PR sections below only list extra checks.
 
 ### Type error check
 
-`develop` already has type errors, so compare the lists, not the counts. Line numbers are removed, so moved code does not show up as a new error.
+`develop` already has type errors, so compare the lists, not the counts.
 
-1. Build the baseline on `develop` with its own packages, before installing anything new:
+Commit or stash your work first. Run all steps in the same shell (bash or zsh), so the function below stays defined.
 
-```sh
-git switch develop && git pull && npm ci
-npx tsc --noEmit --incremental false 2>&1 | grep "error TS" | sed -E 's/\([0-9]+,[0-9]+\)//' | sort > /tmp/tsc-baseline.txt
-```
-
-2. Build the same list on your PR branch, with its packages installed:
+1. Define a helper. It saves the full error list with line numbers. It stops if `tsc` did not finish: `tsc` exits with 0 when there are no errors and 2 when there are type errors, so any other code means it crashed or did not run.
 
 ```sh
-git switch <your-branch> && npm ci
-npx tsc --noEmit --incremental false 2>&1 | grep "error TS" | sed -E 's/\([0-9]+,[0-9]+\)//' | sort > /tmp/tsc-pr.txt
+tsc_list() {
+  npx tsc --noEmit --incremental false > "$1.raw" 2>&1
+  code=$?
+  if [ "$code" -ne 0 ] && [ "$code" -ne 2 ]; then
+    echo "tsc did not finish (exit $code). See $1.raw" >&2
+    return 1
+  fi
+  grep "error TS" "$1.raw" | sort > "$1"
+}
 ```
 
-3. Compare. Lines starting with `>` are new errors and must be fixed:
+2. Build the baseline on `develop` with its own packages, before installing anything new. Each step runs only if the one before it worked, so a failed switch or install never writes a baseline from the wrong branch:
 
 ```sh
-diff /tmp/tsc-baseline.txt /tmp/tsc-pr.txt
+[ -z "$(git status --porcelain --untracked-files=no)" ] && git switch develop && git pull && npm ci && tsc_list /tmp/tsc-baseline.txt
 ```
 
-- The two files have different names, so a PR run never overwrites the baseline. They live in `/tmp`, so they are never committed.
+3. Build the same list on your PR branch, with its packages installed:
+
+```sh
+git switch <your-branch> && npm ci && tsc_list /tmp/tsc-pr.txt
+```
+
+4. Compare without line numbers, so moved code does not show up as a new error. Lines starting with `>` are new errors and must be fixed:
+
+```sh
+diff <(sed -E 's/\([0-9]+,[0-9]+\)//' /tmp/tsc-baseline.txt) <(sed -E 's/\([0-9]+,[0-9]+\)//' /tmp/tsc-pr.txt)
+```
+
+5. Compare with line numbers, only for the files this PR changes. Step 4 misses an error that is fixed in one place and added again in another place in the same file. Here, each `>` line is either moved code or a new error, so check each one by hand:
+
+```sh
+git diff --name-only origin/develop... > /tmp/tsc-pr-files.txt
+diff <(grep -F -f /tmp/tsc-pr-files.txt /tmp/tsc-baseline.txt) <(grep -F -f /tmp/tsc-pr-files.txt /tmp/tsc-pr.txt)
+```
+
+- The baseline and PR files have different names, so a PR run never overwrites the baseline. They live in `/tmp`, so they are never committed.
 - Rebuild the baseline from `develop` any time `develop` moves. Nobody needs to share the file.
 
 ---
@@ -100,7 +121,7 @@ diff /tmp/tsc-baseline.txt /tmp/tsc-pr.txt
 ### Tasks
 
 - [ ] Pull the latest `develop` and run `npm ci`
-- [ ] Build the type error baseline with step 1 of [Type error check](#type-error-check) (on 2026-11-27: 92 errors in 37 files)
+- [ ] Build the type error baseline with steps 1 and 2 of [Type error check](#type-error-check) (on 2026-11-27: 92 errors in 37 files)
 - [ ] Run `npm test` (on 2026-11-27: 25 files, 253 tests, all pass)
 - [ ] Run the other standard checks and note any failure as pre-existing
 - [ ] Open key pages in dev and note the existing console warnings
