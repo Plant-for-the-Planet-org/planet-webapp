@@ -10,6 +10,7 @@ Move the app from React 18.3.1 to React 19 in small, safe PRs.
 
 - Stay on React 18 until PR 4. Only PR 4 changes `react` and `react-dom`.
 - PRs 1 to 3 upgrade libraries to versions that support both React 18 and 19. Each one ships and is tested on its own.
+- PR 1b removes old libraries that React 19 does not require. It is cleanup, so it never blocks PR 4.
 - One PR, one scope. Every branch starts from the latest `develop` and targets `develop`.
 - `.npmrc` sets `legacy-peer-deps=true`, so npm will not warn about peer conflicts. Check versions by hand with `npm ls`.
 - CI does not run typecheck, and `next build` ignores type errors. Every PR checks that it adds no new `tsc` errors compared with `develop` (see [Type error check](#type-error-check)).
@@ -19,7 +20,8 @@ Move the app from React 18.3.1 to React 19 in small, safe PRs.
 | Step | Title | Branch | Target | Depends on |
 |---|---|---|---|---|
 | Phase 0 | Baseline checks | none | none | none |
-| PR 1 | `chore(deps): replace small libraries that break on React 19` | `feature/react-19-small-libs` | `develop` | Phase 0 |
+| PR 1 | `chore(deps): upgrade small libraries for React 19 support` | `feature/react-19-small-libs` | `develop` | Phase 0 |
+| PR 1b | `chore(deps): remove framer-motion and prop-types` | `feature/react-19-remove-old-libs` | `develop` | Phase 0 |
 | PR 2 | `feat(deps): upgrade MUI X date pickers to v7` | `feature/react-19-date-pickers-v7` | `develop` | Phase 0 |
 | PR 3 | `feat(auth): upgrade Auth0 React SDK to v2` | `feature/react-19-auth0-v2` | `develop` | Phase 0 |
 | PR 4 | `feat(deps): upgrade React and React DOM to 19` | `feature/react-19-core` | `develop` | PR 1, PR 2, PR 3 merged |
@@ -29,11 +31,12 @@ Move the app from React 18.3.1 to React 19 in small, safe PRs.
 Phase 0 (baseline)
   ├── PR 1  small libraries ──┐
   ├── PR 2  date pickers v7 ──┼──> PR 4  React 19 ──> Phase 5 (regression)
-  └── PR 3  Auth0 v2 ─────────┘
+  ├── PR 3  Auth0 v2 ─────────┘
+  └── PR 1b remove old libraries (cleanup, does not block PR 4)
 ```
 
-- PR 1, PR 2 and PR 3 are independent. They can be built, reviewed and merged in any order, or in parallel.
-- PR 4 starts only after PR 1, PR 2 and PR 3 are merged into `develop`. No stacked branches are needed.
+- PR 1, PR 1b, PR 2 and PR 3 are independent. They can be built, reviewed and merged in any order, or in parallel.
+- PR 4 starts only after PR 1, PR 2 and PR 3 are merged into `develop`. It does not wait for PR 1b. No stacked branches are needed.
 
 ## Standard checks
 
@@ -91,11 +94,11 @@ diff /tmp/tsc-baseline.txt /tmp/tsc-pr.txt
 
 ---
 
-## PR 1: Replace small libraries that break on React 19
+## PR 1: Upgrade small libraries for React 19 support
 
 **Branch:** `feature/react-19-small-libs` · **Target:** `develop` · **Depends on:** Phase 0
 
-**Outcome:** The low-cost React 19 risks are gone, while still on React 18.
+**Outcome:** The small libraries that break on React 19 are upgraded, while still on React 18.
 
 ### Packages
 
@@ -103,16 +106,12 @@ diff /tmp/tsc-baseline.txt /tmp/tsc-pr.txt
 |---|---|---|---|
 | `react-content-loader` | 5.1.4 | 7.x | v5 sets `defaultProps` on a function component. React 19 ignores them, so the loader loses its animation and gradient. |
 | `material-ui-popup-state` | 4.1.0 | 5.x | v4 only supports up to React 18. |
-| `framer-motion` | 2.9.5 | removed | From 2020, not tested on React 19, used in one place only. |
-| `prop-types` | 15.x | removed | React 19 ignores `propTypes` on function components. |
 
 ### Files
 
 - `src/features/common/ContentLoaders/Projects/ProjectLoader.tsx`
-- `src/features/common/ContentLoaders/Projects/GlobeLoader.tsx` (plus a new SCSS module)
 - `src/features/projectsV2/ProjectDetails/components/microComponents/InfoIconPopup.tsx`
 - `src/features/common/Layout/CustomTooltip/index.tsx`
-- `pages/_error.js`
 - `package.json`, `package-lock.json`
 
 ### Tasks
@@ -120,6 +119,46 @@ diff /tmp/tsc-baseline.txt /tmp/tsc-pr.txt
 - [ ] Upgrade `react-content-loader` to 7.x
 - [ ] Check that v7 no longer uses `defaultProps`. If it still does, pass `animate`, `interval`, `gradientRatio` and `title` in `ProjectLoader.tsx`
 - [ ] Upgrade `material-ui-popup-state` to 5.x and fix imports if paths changed
+
+### Testing
+
+- [ ] Standard checks
+- [ ] Project list skeleton loader animates with the same colors
+- [ ] Info icon popup and custom tooltip open on hover and close on leave
+
+### Acceptance criteria
+
+- [ ] Still on React 18
+- [ ] Loaders and tooltips look and behave as before
+
+### Risks and blockers
+
+- Low risk. `react-content-loader` v7 may change default speed or colors, so compare side by side.
+- No blockers.
+
+---
+
+## PR 1b: Remove framer-motion and prop-types
+
+**Branch:** `feature/react-19-remove-old-libs` · **Target:** `develop` · **Depends on:** Phase 0 · **Blocks:** nothing
+
+**Outcome:** Two old libraries are gone. This is cleanup: neither one breaks on React 19, so PR 4 does not wait for it.
+
+### Packages
+
+| Package | From | To | Why |
+|---|---|---|---|
+| `framer-motion` | 2.9.5 | removed | Its peer range (`>=16.8`) allows React 19, but it is from 2020 and used in one place only. A CSS keyframe does the same job. |
+| `prop-types` | 15.x | removed | `pages/_error.js` is a function component, so React 19 ignores its `propTypes`. Nothing breaks, the check just stops running. |
+
+### Files
+
+- `src/features/common/ContentLoaders/Projects/GlobeLoader.tsx` (plus a new SCSS module)
+- `pages/_error.js`
+- `package.json`, `package-lock.json`
+
+### Tasks
+
 - [ ] In `GlobeLoader.tsx`, replace `motion.div` with a `div` and a CSS keyframe: move down 20px and back, 1s, ease-in-out, repeat forever
 - [ ] Keep `aria-busy` and the live region in `GlobeLoader.tsx` as they are
 - [ ] Remove `framer-motion` from `package.json`
@@ -129,19 +168,16 @@ diff /tmp/tsc-baseline.txt /tmp/tsc-pr.txt
 ### Testing
 
 - [ ] Standard checks
-- [ ] Project list skeleton loader animates with the same colors
 - [ ] Globe loader bounces as before
-- [ ] Info icon popup and custom tooltip open on hover and close on leave
 
 ### Acceptance criteria
 
-- [ ] Still on React 18
 - [ ] `framer-motion` and `prop-types` are no longer in `package.json`
-- [ ] Loaders and tooltips look and behave as before
+- [ ] Globe loader looks and behaves as before
 
 ### Risks and blockers
 
-- Low risk. `react-content-loader` v7 may change default speed or colors, so compare side by side.
+- Low risk. The globe animation is a visible change, so compare side by side. Revert this PR on its own if needed.
 - No blockers.
 
 ---
