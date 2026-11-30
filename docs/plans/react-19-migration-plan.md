@@ -6,6 +6,14 @@
 
 Move the app from React 18.3.1 to React 19 in small, safe PRs.
 
+## How to use this plan
+
+- This plan is a guide, not a contract. Expect it to change as we learn more.
+- PRs can be split, merged or added when new problems show up. There is no fixed number of PRs.
+- File lists, counts and versions were true on 2026-11-27. Check them again at the start of each PR.
+- When the plan changes, update this file in the same PR, so it stays true.
+- Only these rules stay fixed: libraries go before React 19, every PR is safe to ship on its own, and every PR runs the standard checks.
+
 ## Ground rules
 
 - Stay on React 18 until PR 4. Only PR 4 changes `react` and `react-dom`.
