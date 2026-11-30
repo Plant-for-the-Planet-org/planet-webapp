@@ -1,6 +1,6 @@
 # React 19 migration plan
 
-> Status: planned on 2026-11-27. Nothing is migrated yet. Based on a read-only assessment of `develop` at `bcafeb214`.
+> Status: planned on 2026-11-27, based on a read-only assessment of `develop` at `bcafeb214`. PR 1 is in review. Later PRs have not started.
 
 ## Goal
 
@@ -21,6 +21,7 @@ Move the app from React 18.3.1 to React 19 in small, safe PRs.
 - PR 1b removes old libraries that React 19 does not require. It is cleanup, so it never blocks PR 4.
 - One PR, one scope. Every branch starts from the latest `develop` and targets `develop`.
 - `.npmrc` sets `legacy-peer-deps=true`, so npm will not warn about peer conflicts. Check versions by hand with `npm ls`.
+- Install with npm 11, as `engines` in `package.json` asks. npm 10 deletes the `libc` fields from `package-lock.json`, and CI on Linux needs them to pick the right native packages. If your npm is older, use `npx -y npm@11 install ...`.
 - CI does not run typecheck, and `next build` ignores type errors. Every PR checks that it adds no new `tsc` errors compared with `develop` (see [Type error check](#type-error-check)).
 
 ## PR overview and dependencies
@@ -120,9 +121,9 @@ diff <(grep -F -f /tmp/tsc-pr-files.txt /tmp/tsc-baseline.txt) <(grep -F -f /tmp
 
 ### Tasks
 
-- [ ] Pull the latest `develop` and run `npm ci`
-- [ ] Build the type error baseline with steps 1 and 2 of [Type error check](#type-error-check) (on 2026-11-27: 92 errors in 37 files)
-- [ ] Run `npm test` (on 2026-11-27: 25 files, 253 tests, all pass)
+- [x] Pull the latest `develop` and run `npm ci`
+- [x] Build the type error baseline with steps 1 and 2 of [Type error check](#type-error-check) (on 2026-11-27 and again on 2026-11-30: 92 errors in 37 files)
+- [x] Run `npm test` (on 2026-11-27: 25 files, 253 tests, all pass)
 - [ ] Run the other standard checks and note any failure as pre-existing
 - [ ] Open key pages in dev and note the existing console warnings
 - [ ] Share the numbers in the PR 1 description for reference. Each PR still builds its own type error baseline from `develop`.
@@ -139,36 +140,48 @@ diff <(grep -F -f /tmp/tsc-pr-files.txt /tmp/tsc-baseline.txt) <(grep -F -f /tmp
 
 | Package | From | To | Why |
 |---|---|---|---|
-| `react-content-loader` | 5.1.4 | 7.x | v5 sets `defaultProps` on a function component. React 19 ignores them, so the loader loses its animation and gradient. |
-| `material-ui-popup-state` | 4.1.0 | 5.x | v4 only supports up to React 18. |
+| `react-content-loader` | 5.1.4 | 7.1.2 | v5 sets `defaultProps` on a function component. React 19 ignores them, so the loader loses its animation and gradient. Peer range of 7.1.2: `react >=18`. |
+| `material-ui-popup-state` | 4.1.0 | 5.3.7 | v4 only supports up to React 18. Peer range of 5.3.7: `react >=16.8 <20`, `@mui/material >=5 <10`. |
 
 ### Files
 
-- `src/features/common/ContentLoaders/Projects/ProjectLoader.tsx`
-- `src/features/projectsV2/ProjectDetails/components/microComponents/InfoIconPopup.tsx`
-- `src/features/common/Layout/CustomTooltip/index.tsx`
 - `package.json`, `package-lock.json`
+- `next.config.js`: adds `transpilePackages: ['material-ui-popup-state']`
+- `vitest.config.mts`: adds `server.deps.inline: ['material-ui-popup-state']`
+
+These were checked and need no change: `ProjectLoader.tsx`, `InfoIconPopup.tsx` and `CustomTooltip/index.tsx`. The imports they use (`bindHover`, `bindPopover`, `HoverPopover`, `usePopupState` from `/hooks`) are the same in v5.
 
 ### Tasks
 
-- [ ] Upgrade `react-content-loader` to 7.x
-- [ ] Check that v7 no longer uses `defaultProps`. If it still does, pass `animate`, `interval`, `gradientRatio` and `title` in `ProjectLoader.tsx`
-- [ ] Upgrade `material-ui-popup-state` to 5.x and fix imports if paths changed
+- [x] Upgrade `react-content-loader` to 7.x
+- [x] Check that v7 no longer uses `defaultProps`. It does not: v7 sets its defaults inside the component, and they match v5 (`animate`, `gradientRatio` 2, `speed` 1.2, `title`). `ProjectLoader.tsx` needs no change.
+- [x] Upgrade `material-ui-popup-state` to 5.x and fix imports if paths changed. No paths changed.
+- [x] Make `material-ui-popup-state` v5 load on the server and in tests. Its `.mjs` files import MUI v5 folders such as `@mui/material/Popover`, which plain Node ESM cannot resolve. Without the two config changes above, `npm run build` fails on `/sites/[slug]/[locale]/mangrove-challenge` and `YearHeader.test.tsx` fails to load.
 
 ### Testing
 
-- [ ] Standard checks
-- [ ] Project list skeleton loader animates with the same colors
-- [ ] Info icon popup and custom tooltip open on hover and close on leave
+Results on 2026-11-30, on `develop` at `65ef98740` plus this PR:
+
+- [x] `npm ls react react-dom react-content-loader material-ui-popup-state`: `react` and `react-dom` 18.3.1, `react-content-loader` 7.1.2, `material-ui-popup-state` 5.3.7
+- [x] `npm run lint:errors`: pass
+- [x] `npm test`: 25 files, 253 tests, all pass
+- [x] `npm run build`: pass
+- [x] `npm run build-storybook`: pass
+- [x] Type error check: 92 errors on `develop` and on this PR, no new ones
+- [ ] `npm run test:e2e`: not run yet
+- [ ] No new React warnings in the browser console: check on the preview deploy
+- [ ] Project list skeleton loader animates with the same colors: check on the preview deploy
+- [ ] Info icon popup and custom tooltip open on hover and close on leave: check on the preview deploy
 
 ### Acceptance criteria
 
-- [ ] Still on React 18
+- [x] Still on React 18
 - [ ] Loaders and tooltips look and behave as before
 
 ### Risks and blockers
 
-- Low risk. `react-content-loader` v7 may change default speed or colors, so compare side by side.
+- Low risk.
+- Known small change: v7 removed the `interval` prop and animates the gradient with a slide instead of moving the stops. The short pause at the start of each shimmer sweep is gone, so the sweep runs without a break. There is no prop to bring the pause back. Colors and speed are the same.
 - No blockers.
 
 ---
