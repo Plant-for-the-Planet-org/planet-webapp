@@ -17,15 +17,15 @@ Move the app from React 18.3.1 to React 19 in small, safe PRs.
 
 ## PR overview and dependencies
 
-| Step | Title | Branch | Target | Depends on |
-|---|---|---|---|---|
-| Phase 0 | Baseline checks | none | none | none |
-| PR 1 | `chore(deps): upgrade small libraries for React 19 support` | `feature/react-19-small-libs` | `develop` | Phase 0 |
-| PR 1b | `chore(deps): remove framer-motion and prop-types` | `feature/react-19-remove-old-libs` | `develop` | Phase 0 |
-| PR 2 | `feat(deps): upgrade MUI X date pickers to v7` | `feature/react-19-date-pickers-v7` | `develop` | Phase 0 |
-| PR 3 | `feat(auth): upgrade Auth0 React SDK to v2` | `feature/react-19-auth0-v2` | `develop` | Phase 0 |
-| PR 4 | `feat(deps): upgrade React and React DOM to 19` | `feature/react-19-core` | `develop` | PR 1, PR 2, PR 3 merged |
-| Phase 5 | Final regression testing | none | none | PR 4 |
+| Step | Group | Title | Branch | Target | Depends on |
+|---|---|---|---|---|---|
+| Phase 0 | none | Baseline checks | none | none | none |
+| PR 1 | Needed before React 19 | `chore(deps): upgrade small libraries for React 19 support` | `feature/react-19-small-libs` | `develop` | Phase 0 |
+| PR 1b | Good to have | `chore(deps): remove framer-motion and prop-types` | `feature/react-19-remove-old-libs` | `develop` | Phase 0 |
+| PR 2 | Needed before React 19 | `feat(deps): upgrade MUI X date pickers to v7` | `feature/react-19-date-pickers-v7` | `develop` | Phase 0 |
+| PR 3 | Needed before React 19 | `feat(auth): upgrade Auth0 React SDK to v2` | `feature/react-19-auth0-v2` | `develop` | Phase 0 |
+| PR 4 | Core upgrade | `feat(deps): upgrade React and React DOM to 19` | `feature/react-19-core` | `develop` | PR 1, PR 2, PR 3 merged |
+| Phase 5 | none | Final regression testing | none | none | PR 4 |
 
 ```
 Phase 0 (baseline)
@@ -37,6 +37,12 @@ Phase 0 (baseline)
 
 - PR 1, PR 1b, PR 2 and PR 3 are independent. They can be built, reviewed and merged in any order, or in parallel.
 - PR 4 starts only after PR 1, PR 2 and PR 3 are merged into `develop`. It does not wait for PR 1b. No stacked branches are needed.
+
+### Why libraries go first
+
+- If React 19 lands first, the old `react-content-loader` loses its animation and gradient, and Auth0 v1 and `material-ui-popup-state` v4 run on a React version they do not support.
+- `.npmrc` sets `legacy-peer-deps=true`, so npm would not warn about any of this.
+- Upgrading libraries first, while still on React 18, keeps every merge safe to ship. This is also the order React's own upgrade guide recommends.
 
 ## Standard checks
 
@@ -376,7 +382,7 @@ MUI core v5, `date-fns` v2 and `AdapterDateFns` stay as they are.
 
 ---
 
-## Optional follow-ups (not blocking)
+## Good to have (not blocking)
 
 - Replace `react-lazyload` (unmaintained, only supports up to React 18) with native lazy loading or `IntersectionObserver`.
 - Replace `forwardRef` with `ref` as a prop (6 files).
