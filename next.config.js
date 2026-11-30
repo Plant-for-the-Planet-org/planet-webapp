@@ -84,6 +84,8 @@ const nextConfig = {
   // Sentry's module hook must patch Node's require() at runtime, so it cannot be bundled.
   // Next currently externalises it anyway; this makes that explicit rather than relying on a default.
   serverExternalPackages: ['import-in-the-middle', 'require-in-the-middle'],
+  // material-ui-popup-state v5 ships .mjs files that import MUI v5 folders (like @mui/material/Popover), which plain Node ESM cannot resolve on the server. Bundling it fixes the import.
+  transpilePackages: ['material-ui-popup-state'],
   typescript: {
     // !! WARN !!
     // Dangerously allow production builds to successfully complete even if

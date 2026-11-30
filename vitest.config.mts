@@ -19,5 +19,11 @@ export default defineConfig({
     // restoreMocks alone does not clear call history on vi.fn mocks, so counts leak between tests and break assertions like toHaveBeenCalledExactlyOnceWith.
     clearMocks: true,
     restoreMocks: true,
+    server: {
+      deps: {
+        // material-ui-popup-state v5 ships .mjs files that import MUI v5 folders (like @mui/material/Popover), which plain Node ESM cannot resolve. Letting Vite process it fixes the import.
+        inline: ['material-ui-popup-state'],
+      },
+    },
   },
 });
