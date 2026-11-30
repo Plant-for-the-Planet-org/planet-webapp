@@ -69,7 +69,7 @@ Every PR runs these. PR sections below only list extra checks.
 
 `develop` already has type errors, so compare the lists, not the counts.
 
-Commit or stash your work first. Run all steps in the same shell (bash or zsh), so the function below stays defined.
+Commit or stash your work first, including untracked files (`git stash -u`). `tsc` compiles every `.ts` file in the folder, so an untracked file could hide an error that a clean checkout would show. Step 2 stops if any are left. Run all steps in the same shell (bash or zsh), so the function below stays defined.
 
 1. Define a helper. It saves the full error list with line numbers. It stops if `tsc` did not finish: `tsc` exits with 0 when there are no errors and 2 when there are type errors, so any other code means it crashed or did not run.
 
@@ -85,10 +85,10 @@ tsc_list() {
 }
 ```
 
-2. Build the baseline on `develop` with its own packages, before installing anything new. Each step runs only if the one before it worked, so a failed switch or install never writes a baseline from the wrong branch:
+2. Start on your PR branch. Build the baseline on the commit where your branch left `develop` (the merge base), with its own packages. Using the merge base, not the latest `develop`, means changes made on `develop` after you branched never show up as your errors. Each step runs only if the one before it worked, so a failed switch or install never writes a baseline from the wrong commit:
 
 ```sh
-[ -z "$(git status --porcelain --untracked-files=no)" ] && git switch develop && git pull && npm ci && tsc_list /tmp/tsc-baseline.txt
+[ -z "$(git status --porcelain)" ] && git fetch origin && git switch --detach "$(git merge-base origin/develop HEAD)" && npm ci && tsc_list /tmp/tsc-baseline.txt
 ```
 
 3. Build the same list on your PR branch, with its packages installed:
@@ -97,21 +97,20 @@ tsc_list() {
 git switch <your-branch> && npm ci && tsc_list /tmp/tsc-pr.txt
 ```
 
-4. Compare without line numbers, so moved code does not show up as a new error. Lines starting with `>` are new errors and must be fixed:
+4. Compare without line numbers, so moved code does not show up as a new error. Each list is sorted again after the line numbers are removed, so errors that swap places in a file still match. Lines starting with `>` are new errors and must be fixed:
 
 ```sh
-diff <(sed -E 's/\([0-9]+,[0-9]+\)//' /tmp/tsc-baseline.txt) <(sed -E 's/\([0-9]+,[0-9]+\)//' /tmp/tsc-pr.txt)
+diff <(sed -E 's/\([0-9]+,[0-9]+\)//' /tmp/tsc-baseline.txt | sort) <(sed -E 's/\([0-9]+,[0-9]+\)//' /tmp/tsc-pr.txt | sort)
 ```
 
-5. Compare with line numbers, only for the files this PR changes. Step 4 misses an error that is fixed in one place and added again in another place in the same file. Here, each `>` line is either moved code or a new error, so check each one by hand:
+5. Compare with line numbers. Step 4 misses an error that is fixed in one place and added again in another place in the same file. Files this PR does not change keep their line numbers, so a `>` line in those files is always a new error. In files this PR changes, a `>` line is either moved code or a new error, so check each one by hand:
 
 ```sh
-git diff --name-only origin/develop... > /tmp/tsc-pr-files.txt
-diff <(grep -F -f /tmp/tsc-pr-files.txt /tmp/tsc-baseline.txt) <(grep -F -f /tmp/tsc-pr-files.txt /tmp/tsc-pr.txt)
+diff /tmp/tsc-baseline.txt /tmp/tsc-pr.txt
 ```
 
 - The baseline and PR files have different names, so a PR run never overwrites the baseline. They live in `/tmp`, so they are never committed.
-- Rebuild the baseline from `develop` any time `develop` moves. Nobody needs to share the file.
+- Rebuild the baseline any time you merge or rebase `develop` into your branch, because that moves the merge base. Nobody needs to share the file.
 
 ---
 
@@ -126,7 +125,7 @@ diff <(grep -F -f /tmp/tsc-pr-files.txt /tmp/tsc-baseline.txt) <(grep -F -f /tmp
 - [x] Run `npm test` (on 2026-11-27: 25 files, 253 tests, all pass)
 - [ ] Run the other standard checks and note any failure as pre-existing
 - [ ] Open key pages in dev and note the existing console warnings
-- [ ] Share the numbers in the PR 1 description for reference. Each PR still builds its own type error baseline from `develop`.
+- [ ] Share the numbers in the PR 1 description for reference. Each PR still builds its own type error baseline from its merge base with `develop`.
 
 ---
 
