@@ -1,0 +1,24 @@
+// The theme CSS variables are set by ThemeProvider, which is not mounted when storage is blocked, so each one has a fallback.
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-height: 60vh;
+  padding: 24px;
+  text-align: center;
+}
+
+.title {
+  font-size: var(--font-xx-large, 36px);
+  font-weight: 700;
+  margin: 0;
+}
+
+.message {
+  max-width: 480px;
+  margin: 0;
+  font-size: var(--font-medium, 18px);
+  line-height: 1.5;
+}
