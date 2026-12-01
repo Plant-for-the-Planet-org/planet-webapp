@@ -1,10 +1,10 @@
 import type { ReactElement } from 'react';
 
-import { motion } from 'framer-motion';
 import { useTranslations } from 'next-intl';
 
 import GlobeLoader from '../../../../../public/assets/images/icons/Globe';
 import LiveRegion from '../../LiveRegion';
+import styles from './GlobeLoader.module.scss';
 
 function GlobeContentLoader(): ReactElement {
   const t = useTranslations('Common');
@@ -18,27 +18,9 @@ function GlobeContentLoader(): ReactElement {
       <LiveRegion politeness="polite" isVisuallyHidden>
         {t('loading')}
       </LiveRegion>
-      <motion.div
-        aria-busy="true"
-        animate={{
-          translateY: [0, 20, 0],
-        }}
-        transition={{
-          duration: 1,
-          ease: 'easeInOut',
-          times: [0, 0.5, 1],
-          loop: Infinity,
-          repeatDelay: 0,
-        }}
-        style={{
-          height: '100vh',
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-        }}
-      >
+      <div aria-busy="true" className={styles.globeLoader}>
         <GlobeLoader />
-      </motion.div>
+      </div>
     </>
   );
 }
