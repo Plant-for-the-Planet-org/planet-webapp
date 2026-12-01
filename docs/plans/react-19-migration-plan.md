@@ -1,6 +1,6 @@
 # React 19 migration plan
 
-> Status: planned on 2026-11-27. Nothing is migrated yet. Based on a read-only assessment of `develop` at `bcafeb214`.
+> Status: planned on 2026-11-27, based on a read-only assessment of `develop` at `bcafeb214`. PR 1 is in review. Later PRs have not started.
 
 ## Goal
 
@@ -21,6 +21,7 @@ Move the app from React 18.3.1 to React 19 in small, safe PRs.
 - PR 1b removes old libraries that React 19 does not require. It is cleanup, so it never blocks PR 4.
 - One PR, one scope. Every branch starts from the latest `develop` and targets `develop`.
 - `.npmrc` sets `legacy-peer-deps=true`, so npm will not warn about peer conflicts. Check versions by hand with `npm ls`.
+- Install with npm 11, as `engines` in `package.json` asks. npm 10 deletes the `libc` fields from `package-lock.json`, and CI on Linux needs them to pick the right native packages. If your npm is older, use `npx -y npm@11 install ...`.
 - CI does not run typecheck, and `next build` ignores type errors. Every PR checks that it adds no new `tsc` errors compared with `develop` (see [Type error check](#type-error-check)).
 
 ## PR overview and dependencies
@@ -66,30 +67,50 @@ Every PR runs these. PR sections below only list extra checks.
 
 ### Type error check
 
-`develop` already has type errors, so compare the lists, not the counts. Line numbers are removed, so moved code does not show up as a new error.
+`develop` already has type errors, so compare the lists, not the counts.
 
-1. Build the baseline on `develop` with its own packages, before installing anything new:
+Commit or stash your work first, including untracked files (`git stash -u`). `tsc` compiles every `.ts` file in the folder, so an untracked file could hide an error that a clean checkout would show. Step 2 stops if any are left. Run all steps in the same shell (bash or zsh), so the function below stays defined.
 
-```sh
-git switch develop && git pull && npm ci
-npx tsc --noEmit --incremental false 2>&1 | grep "error TS" | sed -E 's/\([0-9]+,[0-9]+\)//' | sort > /tmp/tsc-baseline.txt
-```
-
-2. Build the same list on your PR branch, with its packages installed:
+1. Define a helper. It saves the full error list with line numbers. It stops if `tsc` did not finish: `tsc` exits with 0 when there are no errors and 2 when there are type errors, so any other code means it crashed or did not run.
 
 ```sh
-git switch <your-branch> && npm ci
-npx tsc --noEmit --incremental false 2>&1 | grep "error TS" | sed -E 's/\([0-9]+,[0-9]+\)//' | sort > /tmp/tsc-pr.txt
+tsc_list() {
+  npx tsc --noEmit --incremental false > "$1.raw" 2>&1
+  code=$?
+  if [ "$code" -ne 0 ] && [ "$code" -ne 2 ]; then
+    echo "tsc did not finish (exit $code). See $1.raw" >&2
+    return 1
+  fi
+  grep "error TS" "$1.raw" | sort > "$1"
+}
 ```
 
-3. Compare. Lines starting with `>` are new errors and must be fixed:
+2. Start on your PR branch. Build the baseline on the commit where your branch left `develop` (the merge base), with its own packages. Using the merge base, not the latest `develop`, means changes made on `develop` after you branched never show up as your errors. Each step runs only if the one before it worked, so a failed switch or install never writes a baseline from the wrong commit:
+
+```sh
+[ -z "$(git status --porcelain)" ] && git fetch origin && git switch --detach "$(git merge-base origin/develop HEAD)" && npm ci && tsc_list /tmp/tsc-baseline.txt
+```
+
+3. Build the same list on your PR branch, with its packages installed:
+
+```sh
+git switch <your-branch> && npm ci && tsc_list /tmp/tsc-pr.txt
+```
+
+4. Compare without line numbers, so moved code does not show up as a new error. Each list is sorted again after the line numbers are removed, so errors that swap places in a file still match. Lines starting with `>` are new errors and must be fixed:
+
+```sh
+diff <(sed -E 's/\([0-9]+,[0-9]+\)//' /tmp/tsc-baseline.txt | sort) <(sed -E 's/\([0-9]+,[0-9]+\)//' /tmp/tsc-pr.txt | sort)
+```
+
+5. Compare with line numbers. Step 4 misses an error that is fixed in one place and added again in another place in the same file. Files this PR does not change keep their line numbers, so a `>` line in those files is always a new error. In files this PR changes, a `>` line is either moved code or a new error, so check each one by hand:
 
 ```sh
 diff /tmp/tsc-baseline.txt /tmp/tsc-pr.txt
 ```
 
-- The two files have different names, so a PR run never overwrites the baseline. They live in `/tmp`, so they are never committed.
-- Rebuild the baseline from `develop` any time `develop` moves. Nobody needs to share the file.
+- The baseline and PR files have different names, so a PR run never overwrites the baseline. They live in `/tmp`, so they are never committed.
+- Rebuild the baseline any time you merge or rebase `develop` into your branch, because that moves the merge base. Nobody needs to share the file.
 
 ---
 
@@ -99,12 +120,12 @@ diff /tmp/tsc-baseline.txt /tmp/tsc-pr.txt
 
 ### Tasks
 
-- [ ] Pull the latest `develop` and run `npm ci`
-- [ ] Build the type error baseline with step 1 of [Type error check](#type-error-check) (on 2026-11-27: 92 errors in 37 files)
-- [ ] Run `npm test` (on 2026-11-27: 25 files, 253 tests, all pass)
+- [x] Pull the latest `develop` and run `npm ci`
+- [x] Build the type error baseline with steps 1 and 2 of [Type error check](#type-error-check) (on 2026-11-27 and again on 2026-11-30: 92 errors in 37 files)
+- [x] Run `npm test` (on 2026-11-27: 25 files, 253 tests, all pass)
 - [ ] Run the other standard checks and note any failure as pre-existing
 - [ ] Open key pages in dev and note the existing console warnings
-- [ ] Share the numbers in the PR 1 description for reference. Each PR still builds its own type error baseline from `develop`.
+- [ ] Share the numbers in the PR 1 description for reference. Each PR still builds its own type error baseline from its merge base with `develop`.
 
 ---
 
@@ -118,36 +139,48 @@ diff /tmp/tsc-baseline.txt /tmp/tsc-pr.txt
 
 | Package | From | To | Why |
 |---|---|---|---|
-| `react-content-loader` | 5.1.4 | 7.x | v5 sets `defaultProps` on a function component. React 19 ignores them, so the loader loses its animation and gradient. |
-| `material-ui-popup-state` | 4.1.0 | 5.x | v4 only supports up to React 18. |
+| `react-content-loader` | 5.1.4 | 7.1.2 | v5 sets `defaultProps` on a function component. React 19 ignores them, so the loader loses its animation and gradient. Peer range of 7.1.2: `react >=18`. |
+| `material-ui-popup-state` | 4.1.0 | 5.3.7 | v4 only supports up to React 18. Peer range of 5.3.7: `react >=16.8 <20`, `@mui/material >=5 <10`. |
 
 ### Files
 
-- `src/features/common/ContentLoaders/Projects/ProjectLoader.tsx`
-- `src/features/projectsV2/ProjectDetails/components/microComponents/InfoIconPopup.tsx`
-- `src/features/common/Layout/CustomTooltip/index.tsx`
 - `package.json`, `package-lock.json`
+- `next.config.js`: adds `transpilePackages: ['material-ui-popup-state']`
+- `vitest.config.mts`: adds `server.deps.inline: ['material-ui-popup-state']`
+
+These were checked and need no change: `ProjectLoader.tsx`, `InfoIconPopup.tsx` and `CustomTooltip/index.tsx`. The imports they use (`bindHover`, `bindPopover`, `HoverPopover`, `usePopupState` from `/hooks`) are the same in v5.
 
 ### Tasks
 
-- [ ] Upgrade `react-content-loader` to 7.x
-- [ ] Check that v7 no longer uses `defaultProps`. If it still does, pass `animate`, `interval`, `gradientRatio` and `title` in `ProjectLoader.tsx`
-- [ ] Upgrade `material-ui-popup-state` to 5.x and fix imports if paths changed
+- [x] Upgrade `react-content-loader` to 7.x
+- [x] Check that v7 no longer uses `defaultProps`. It does not: v7 sets its defaults inside the component, and they match v5 (`animate`, `gradientRatio` 2, `speed` 1.2, `title`). `ProjectLoader.tsx` needs no change.
+- [x] Upgrade `material-ui-popup-state` to 5.x and fix imports if paths changed. No paths changed.
+- [x] Make `material-ui-popup-state` v5 load on the server and in tests. Its `.mjs` files import MUI v5 folders such as `@mui/material/Popover`, which plain Node ESM cannot resolve. Without the two config changes above, `npm run build` fails on `/sites/[slug]/[locale]/mangrove-challenge` and `YearHeader.test.tsx` fails to load.
 
 ### Testing
 
-- [ ] Standard checks
-- [ ] Project list skeleton loader animates with the same colors
-- [ ] Info icon popup and custom tooltip open on hover and close on leave
+Results on 2026-11-30, on `develop` at `65ef98740` plus this PR:
+
+- [x] `npm ls react react-dom react-content-loader material-ui-popup-state`: `react` and `react-dom` 18.3.1, `react-content-loader` 7.1.2, `material-ui-popup-state` 5.3.7
+- [x] `npm run lint:errors`: pass
+- [x] `npm test`: 25 files, 253 tests, all pass
+- [x] `npm run build`: pass
+- [x] `npm run build-storybook`: pass
+- [x] Type error check: 92 errors on `develop` and on this PR, no new ones
+- [ ] `npm run test:e2e`: not run yet
+- [ ] No new React warnings in the browser console: check on the preview deploy
+- [ ] Project list skeleton loader animates with the same colors: check on the preview deploy
+- [ ] Info icon popup and custom tooltip open on hover and close on leave: check on the preview deploy
 
 ### Acceptance criteria
 
-- [ ] Still on React 18
+- [x] Still on React 18
 - [ ] Loaders and tooltips look and behave as before
 
 ### Risks and blockers
 
-- Low risk. `react-content-loader` v7 may change default speed or colors, so compare side by side.
+- Low risk.
+- Known small change: v7 removed the `interval` prop and animates the gradient with a slide instead of moving the stops. The short pause at the start of each shimmer sweep is gone, so the sweep runs without a break. There is no prop to bring the pause back. Colors and speed are the same.
 - No blockers.
 
 ---
