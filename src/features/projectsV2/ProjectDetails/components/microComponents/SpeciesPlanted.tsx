@@ -2,7 +2,7 @@ import type { PlantedSpecies } from '@planet-sdk/common';
 
 import { useCallback } from 'react';
 import styles from '../../styles/InterventionInfo.module.scss';
-import { useLocale, useTranslations } from 'next-intl';
+import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { getFormattedNumber } from '../../../../../utils/getFormattedNumber';
 import { clsx } from 'clsx';
 
@@ -19,15 +19,17 @@ const SpeciesPlanted = ({
 }: Props) => {
   const tProjectDetails = useTranslations('ProjectDetails');
   const locale = useLocale();
+  const format = useFormatter();
   const getPlantedTreePercentage = useCallback(
     (treeCount: number) => {
       const result = (treeCount / totalTreesCount) * 100;
-      if (Number.isInteger(result)) {
-        return result;
-      }
-      return result.toFixed(1);
+      const fractionDigits = Number.isInteger(result) ? 0 : 1;
+      return format.number(result, {
+        minimumFractionDigits: fractionDigits,
+        maximumFractionDigits: fractionDigits,
+      });
     },
-    [totalTreesCount]
+    [totalTreesCount, format]
   );
   const getSpeciesName = (species: PlantedSpecies) => {
     // TODO: Remove special case for Volcano Valley once data is consistent.
