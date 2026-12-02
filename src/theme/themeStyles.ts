@@ -13,8 +13,8 @@ declare module '@mui/material/styles/createPalette' {
 declare module '@mui/material/styles' {
   interface ComponentNameToClassKey {
     MuiPickersDay: 'root';
-    MuiCalendarPicker: 'root';
-    MuiYearPicker: 'root';
+    MuiDateCalendar: 'root';
+    MuiYearCalendar: 'root';
   }
   interface Components {
     MuiPickersDay?: {
@@ -25,9 +25,11 @@ declare module '@mui/material/styles' {
         };
       };
     };
-    MuiCalendarPicker?: {
+    MuiDateCalendar?: {
       styleOverrides?: {
-        root?: CSSProperties & {
+        root?: (props: {
+          ownerState: { views?: readonly string[] };
+        }) => CSSProperties & {
           '& .Mui-selected'?: CSSProperties;
           '& .MuiPickersDay-dayWithMargin'?: CSSProperties & {
             '&:hover'?: CSSProperties;
@@ -35,10 +37,10 @@ declare module '@mui/material/styles' {
         };
       };
     };
-    MuiYearPicker?: {
+    MuiYearCalendar?: {
       styleOverrides?: {
         root?: CSSProperties & {
-          '& .PrivatePickersYear-yearButton'?: CSSProperties & {
+          '& .MuiPickersYear-yearButton'?: CSSProperties & {
             '&:hover'?: CSSProperties;
             '&.Mui-selected'?: CSSProperties;
           };
@@ -245,9 +247,12 @@ const materialTheme = createTheme({
         },
       },
     },
-    MuiCalendarPicker: {
+    MuiDateCalendar: {
       styleOverrides: {
-        root: {
+        root: ({ ownerState }) => ({
+          // v7 gives DateCalendar a fixed 336px height, which leaves a big gap under a year-only grid. v5 sized it to the content.
+          ...(ownerState.views?.length === 1 &&
+            ownerState.views[0] === 'year' && { height: 'auto' }),
           '& .Mui-selected': {
             backgroundColor: themeProperties.designSystem.colors.leafGreen,
             color: themeProperties.designSystem.colors.white,
@@ -258,13 +263,13 @@ const materialTheme = createTheme({
               color: themeProperties.designSystem.colors.white,
             },
           },
-        },
+        }),
       },
     },
-    MuiYearPicker: {
+    MuiYearCalendar: {
       styleOverrides: {
         root: {
-          '& .PrivatePickersYear-yearButton': {
+          '& .MuiPickersYear-yearButton': {
             '&:hover': {
               backgroundColor: themeProperties.designSystem.colors.leafGreen,
               color: themeProperties.designSystem.colors.white,
