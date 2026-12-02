@@ -271,16 +271,14 @@ function ProjectCertificates({
                 render={({ field: { onChange, value } }) => (
                   <MuiDatePicker
                     label={t('issueDate')}
-                    renderInput={(props) => (
-                      <TextField
-                        {...props}
-                        error={errors.issueDate !== undefined}
-                        helperText={
+                    slotProps={{
+                      textField: {
+                        error: errors.issueDate !== undefined,
+                        helperText:
                           errors.issueDate !== undefined &&
-                          errors.issueDate.message
-                        }
-                      />
-                    )}
+                          errors.issueDate.message,
+                      },
+                    }}
                     disableFuture
                     maxDate={new Date()}
                     minDate={tenYearsAgo}

@@ -255,15 +255,13 @@ export default function ProjectSpending({
                       value={value}
                       onChange={onChange}
                       label={tManageProjects('spendingYear')}
-                      renderInput={(props) => (
-                        <TextField
-                          {...props}
-                          error={errors.year !== undefined}
-                          helperText={
-                            errors.year !== undefined && errors.year.message
-                          }
-                        />
-                      )}
+                      slotProps={{
+                        textField: {
+                          error: errors.year !== undefined,
+                          helperText:
+                            errors.year !== undefined && errors.year.message,
+                        },
+                      }}
                       disableFuture
                       minDate={fiveYearsAgo}
                       maxDate={new Date()}

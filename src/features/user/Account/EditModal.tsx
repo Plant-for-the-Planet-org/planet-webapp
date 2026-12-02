@@ -258,10 +258,8 @@ export const EditModal = ({
                           label={t('date')}
                           value={value}
                           onChange={onChange}
-                          renderInput={(props) => (
-                            <MaterialTextField {...props} />
-                          )}
-                          inputFormat="MMMM d, yyyy"
+                          slots={{ textField: MaterialTextField }}
+                          format="MMMM d, yyyy"
                           minDate={
                             new Date(
                               new Date(record?.currentPeriodEnd).valueOf()
