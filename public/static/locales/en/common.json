@@ -13,6 +13,8 @@
     "authFailedMessage": "Please try again later. If you still face this issue, please contact <supportLink>support@plant-for-the-planet.org</supportLink>",
     "goToHomePage": "Go to home page",
     "trySigningInAgain": "Try signing in again",
+    "storageBlockedTitle": "Browser storage is blocked",
+    "storageBlockedMessage": "This site needs browser storage to work. Please allow this site to save data in your browser settings, then reload the page.",
     "and": "and",
     "tree": "{count, plural, =1 {Tree} other {Trees}}",
     "m2": "m²",

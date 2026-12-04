@@ -1,4 +1,5 @@
 import type englishAllProjects from '../../public/static/locales/en/allProjects.json';
+import type englishCommon from '../../public/static/locales/en/common.json';
 import type englishCountry from '../../public/static/locales/en/country.json';
 import type englishDonate from '../../public/static/locales/en/donate.json';
 import type englishProject from '../../public/static/locales/en/project.json';
@@ -12,6 +13,7 @@ import { createTranslator } from 'next-intl';
 export const LOCALE = 'en';
 
 type AllProjectsText = (typeof englishAllProjects)['AllProjects'];
+type CommonText = (typeof englishCommon)['Common'];
 type CountryText = (typeof englishCountry)['Country'];
 type ProjectText = (typeof englishProject)['Project'];
 type ProjectDetailsText = (typeof englishProjectDetails)['ProjectDetails'];
@@ -39,6 +41,12 @@ const readWithEnglishFallback = (file: string, namespace: string) => ({
 export const allProjectsText: AllProjectsText = readWithEnglishFallback(
   'allProjects',
   'AllProjects'
+);
+
+// Shared app text, such as the notice shown when browser storage is blocked.
+export const commonText: CommonText = readWithEnglishFallback(
+  'common',
+  'Common'
 );
 
 // Country names, keyed by lowercase country code, as the project cards show them.
