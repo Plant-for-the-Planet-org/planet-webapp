@@ -267,7 +267,7 @@ export const EditModal = ({
                           }
                           maxDate={
                             record?.endsAt
-                              ? record.endsAt
+                              ? new Date(record.endsAt)
                               : new Date('2100-01-01')
                           }
                         />
