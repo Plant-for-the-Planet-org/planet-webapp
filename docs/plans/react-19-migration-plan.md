@@ -269,15 +269,14 @@ MUI core v5, `date-fns` v2 and `AdapterDateFns` stay as they are.
 
 ### Testing
 
-Results on 2026-12-01, on `develop` at `3e2088717` plus this PR:
+Results on 2026-12-07, on `develop` at `e69bc59b0` plus this PR at `9ac41b226`:
 
 - [x] `npm ls @mui/x-date-pickers`: 7.29.4, one copy. `react` stays 18.3.1.
-- [x] `npm run lint:errors`: pass
-- [x] `npm test`: 25 files, 253 tests, all pass
+- [x] `package-lock.json` keeps its 88 `libc` entries, and differs from `develop` only in the date picker entries
 - [x] `npm run build`: pass
 - [x] `npm run build-storybook`: pass
-- [x] `npm run test:e2e`: 26 tests, all pass
-- [x] Type error check: 92 errors on `develop` and on this PR, no new ones. Three errors in changed files only moved lines.
+- [x] Type error check: 92 errors in 37 files, the same as `develop`, no new ones
+- [x] ESLint, Vitest and Playwright: pass in CI on `9ac41b226`
 - [ ] No new React warnings in the browser console: check on the preview deploy
 - [ ] For each date field: open the picker, pick a date, hit the min and max dates, trigger the required error, submit, and confirm the saved value
 - [ ] Check date display in at least English and German
