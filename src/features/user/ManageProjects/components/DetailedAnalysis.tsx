@@ -613,6 +613,11 @@ export default function DetailedAnalysis({
                   render={({ field: { onChange, value } }) => (
                     <MuiDatePicker
                       label={tManageProjects('labelRestorationStarted')}
+                      localeText={{
+                        toolbarTitle: tManageProjects(
+                          'labelRestorationStarted'
+                        ),
+                      }}
                       value={value}
                       onChange={onChange}
                       slotProps={{ textField: { required: true } }}
@@ -689,6 +694,9 @@ export default function DetailedAnalysis({
                     render={({ field: { value, onChange } }) => (
                       <MuiDatePicker
                         label={tManageProjects('protectionStartedIN')}
+                        localeText={{
+                          toolbarTitle: tManageProjects('protectionStartedIN'),
+                        }}
                         value={value}
                         onChange={onChange}
                         slotProps={{

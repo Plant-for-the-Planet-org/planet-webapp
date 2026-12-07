@@ -271,6 +271,7 @@ function ProjectCertificates({
                 render={({ field: { onChange, value } }) => (
                   <MuiDatePicker
                     label={t('issueDate')}
+                    localeText={{ toolbarTitle: t('issueDate') }}
                     slotProps={{
                       textField: {
                         error: errors.issueDate !== undefined,

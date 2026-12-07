@@ -255,6 +255,9 @@ export default function ProjectSpending({
                       value={value}
                       onChange={onChange}
                       label={tManageProjects('spendingYear')}
+                      localeText={{
+                        toolbarTitle: tManageProjects('spendingYear'),
+                      }}
                       slotProps={{
                         textField: {
                           error: errors.year !== undefined,

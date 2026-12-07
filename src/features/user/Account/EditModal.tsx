@@ -256,6 +256,7 @@ export const EditModal = ({
                       render={({ field: { onChange, value } }) => (
                         <MuiDatePicker
                           label={t('date')}
+                          localeText={{ toolbarTitle: t('date') }}
                           value={value}
                           onChange={onChange}
                           slots={{ textField: MaterialTextField }}
