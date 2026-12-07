@@ -126,7 +126,7 @@
     "@eslint/js": "^9.39.5",
     "@playwright/test": "^1.64.0",
     "@storybook/addon-docs": "10.6.0",
-    "@storybook/nextjs": "10.6.0",
+    "@storybook/nextjs": "11.0.2",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
     "@types/geojson-validation": "^1.0.0",
