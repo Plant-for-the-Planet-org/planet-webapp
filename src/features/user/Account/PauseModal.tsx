@@ -20,7 +20,7 @@ import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import { handleError } from '@planet-sdk/common';
 import { useApi } from '../../../hooks/useApi';
-import { CalendarPicker } from '@mui/x-date-pickers';
+import { DateCalendar } from '@mui/x-date-pickers/DateCalendar';
 import { useErrorHandlingStore } from '../../../stores/errorHandlingStore';
 import { localeMapForDate } from '../../../utils/language/getLanguageName';
 
@@ -180,8 +180,8 @@ export const PauseModal = ({
                     localeMapForDate[locale] || localeMapForDate['en']
                   }
                 >
-                  <CalendarPicker
-                    date={date}
+                  <DateCalendar
+                    value={date}
                     onChange={(value) => {
                       setdate(value);
                     }}
