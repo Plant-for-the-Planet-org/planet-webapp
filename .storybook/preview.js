@@ -47,7 +47,6 @@ export const decorators = [
 ];
 
 export const parameters = {
-  actions: { argTypesRegex: '^on[A-Z].*' },
   controls: {
     matchers: {
       color: /(background|color)$/i,
@@ -60,7 +59,6 @@ export const globalTypes = {
   locale: {
     name: 'Locale',
     description: 'Internationalization locale',
-    defaultValue: 'en',
     toolbar: {
       icon: 'globe',
       items: [
@@ -72,3 +70,4 @@ export const globalTypes = {
   },
 };
 export const tags = ['autodocs'];
+export const initialGlobals = { locale: 'en' };

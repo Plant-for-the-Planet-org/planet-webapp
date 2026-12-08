@@ -256,12 +256,11 @@ export const EditModal = ({
                       render={({ field: { onChange, value } }) => (
                         <MuiDatePicker
                           label={t('date')}
+                          localeText={{ toolbarTitle: t('date') }}
                           value={value}
                           onChange={onChange}
-                          renderInput={(props) => (
-                            <MaterialTextField {...props} />
-                          )}
-                          inputFormat="MMMM d, yyyy"
+                          slots={{ textField: MaterialTextField }}
+                          format="MMMM d, yyyy"
                           minDate={
                             new Date(
                               new Date(record?.currentPeriodEnd).valueOf()
@@ -269,7 +268,7 @@ export const EditModal = ({
                           }
                           maxDate={
                             record?.endsAt
-                              ? record.endsAt
+                              ? new Date(record.endsAt)
                               : new Date('2100-01-01')
                           }
                         />

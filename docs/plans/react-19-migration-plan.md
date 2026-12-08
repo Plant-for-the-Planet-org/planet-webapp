@@ -1,6 +1,6 @@
 # React 19 migration plan
 
-> Status: planned on 2026-11-27, based on a read-only assessment of `develop` at `bcafeb214`. PR 1 is in review. Later PRs have not started.
+> Status: planned on 2026-11-27, based on a read-only assessment of `develop` at `bcafeb214`. PR 1 and PR 1b are merged. PR 2 is in review. Later PRs have not started.
 
 ## Goal
 
@@ -206,10 +206,10 @@ Results on 2026-11-30, on `develop` at `65ef98740` plus this PR:
 
 ### Tasks
 
-- [ ] In `GlobeLoader.tsx`, replace `motion.div` with a `div` and a CSS keyframe: move down 20px and back, 1s, ease-in-out, repeat forever
-- [ ] Keep `aria-busy` and the live region in `GlobeLoader.tsx` as they are
-- [ ] Remove `framer-motion` from `package.json`
-- [ ] Remove the `propTypes` block and import from `pages/_error.js`, then remove `prop-types` from `package.json`
+- [x] In `GlobeLoader.tsx`, replace `motion.div` with a `div` and a CSS keyframe: move down 20px and back, 1s, ease-in-out, repeat forever
+- [x] Keep `aria-busy` and the live region in `GlobeLoader.tsx` as they are
+- [x] Remove `framer-motion` from `package.json`
+- [x] Remove the `propTypes` block and import from `pages/_error.js`, then remove `prop-types` from `package.json`
 - [ ] Run `npm run knip` to confirm nothing else uses the removed packages
 
 ### Testing
@@ -219,7 +219,7 @@ Results on 2026-11-30, on `develop` at `65ef98740` plus this PR:
 
 ### Acceptance criteria
 
-- [ ] `framer-motion` and `prop-types` are no longer in `package.json`
+- [x] `framer-motion` and `prop-types` are no longer in `package.json`
 - [ ] Globe loader looks and behaves as before
 
 ### Risks and blockers
@@ -251,23 +251,37 @@ MUI core v5, `date-fns` v2 and `AdapterDateFns` stay as they are.
 - `src/features/user/ManageProjects/components/DetailedAnalysis.tsx`
 - `src/features/user/ManageProjects/components/ProjectCertificates.tsx`
 - `src/features/user/ManageProjects/components/ProjectSpending.tsx`
+- `src/theme/themeStyles.ts`
 - `package.json`, `package-lock.json`
 
 ### Tasks
 
-- [ ] Upgrade `@mui/x-date-pickers` to the latest 7.x
-- [ ] Replace `renderInput={(props) => <TextField {...props} />}` with `slotProps={{ textField: { ... } }}`
-- [ ] Move extra TextField props (`required`, `label`, `helperText`, `error`, `className`) into `slotProps.textField`
-- [ ] Rename `inputFormat` to `format`
-- [ ] Check the MUI X v6 and v7 migration guides for any other renamed props used in these files
-- [ ] Keep `react-hook-form` wiring as it is and confirm the field value is still a `Date`
-- [ ] Do not change `renderInput` in `EditProfileForm.tsx`, `DonationLinkForm.tsx` and `SpeciesListTable.tsx`. Those belong to MUI `Autocomplete`, not the date picker.
+- [x] Upgrade `@mui/x-date-pickers` to the latest 7.x (7.29.4)
+- [x] Replace `renderInput={(props) => <TextField {...props} />}` with `slotProps={{ textField: { ... } }}`
+- [x] Move extra TextField props (`required`, `fullWidth`, `id`, `helperText`, `error`) into `slotProps.textField`
+- [x] In `EditModal.tsx`, pass the custom `MaterialTextField` with `slots={{ textField: MaterialTextField }}`
+- [x] Rename `inputFormat` to `format`
+- [x] Check the MUI X v6 and v7 migration guides for any other renamed props used in these files. Found one: `CalendarPicker` is now `DateCalendar`, and its `date` prop is now `value` (`CancelModal.tsx`, `PauseModal.tsx`).
+- [x] Rename theme overrides in `src/theme/themeStyles.ts` to the v7 names (`MuiDateCalendar`, `MuiYearCalendar`, `.MuiPickersYear-yearButton`) so the leaf green colours apply again. Also set `height: auto` on year-only pickers, because v7 gives `DateCalendar` a fixed 336px height that left a large gap in the dialog.
+- [x] Keep `react-hook-form` wiring as it is and confirm the field value is still a `Date`. `AdapterDateFns` in v7 still uses date-fns v2 and returns `Date`.
+- [x] Do not change `renderInput` in `EditProfileForm.tsx`, `DonationLinkForm.tsx` and `SpeciesListTable.tsx`. Those belong to MUI `Autocomplete`, not the date picker. The `Autocomplete` in `EditModal.tsx` is also left as it is.
+- [x] Keep the field label as the dialog title. v5's `MobileDatePicker` used `label` as the toolbar title, but v7 always shows "Select date", in English for every language. Pass the same text as the label with `localeText={{ toolbarTitle: ... }}` on each `MobileDatePicker` (5 pickers in 4 files).
 
 ### Testing
 
-- [ ] Standard checks
-- [ ] For each date field: open the picker, pick a date, type a date, clear it, hit the min and max dates, trigger the required error, submit, and confirm the saved value
+Results on 2026-12-07, on `develop` at `e69bc59b0` plus this PR at `9ac41b226`:
+
+- [x] `npm ls @mui/x-date-pickers`: 7.29.4, one copy. `react` stays 18.3.1.
+- [x] `package-lock.json` keeps its 88 `libc` entries, and differs from `develop` only in the date picker entries
+- [x] `npm run build`: pass
+- [x] `npm run build-storybook`: pass
+- [x] Type error check: 92 errors in 37 files, the same as `develop`, no new ones
+- [x] ESLint, Vitest and Playwright: pass in CI on `9ac41b226`
+- [ ] No new React warnings in the browser console: check on the preview deploy
+- [ ] For each date field: open the picker, pick a date, hit the min and max dates, trigger the required error, submit, and confirm the saved value
 - [ ] Check date display in at least English and German
+- [ ] Each date dialog shows the field label as its title (for example "Year", or "Jahr" in German), not "Select date"
+- [ ] Year dialogs (Project Spending, Protection started in) are compact, and the selected day and year use leaf green
 - [ ] Check the mobile picker on a small screen
 
 ### Acceptance criteria
@@ -278,7 +292,9 @@ MUI core v5, `date-fns` v2 and `AdapterDateFns` stay as they are.
 
 ### Risks and blockers
 
-- Medium risk. Typing a date works differently in v7 (sections instead of a mask). No unit tests cover these forms, so manual testing matters.
+- Medium risk. The visible changes come from v7 itself: renamed theme overrides, a fixed calendar height, and a new default dialog title. No unit tests cover these forms, so manual testing matters.
+- Dates are picked from the calendar only, as before. All four fields use `MobileDatePicker`, whose field was read-only in v5 and stays read-only in v7. v7 also removes the pencil icon in the dialog, which switched to a keyboard view.
+- `src/utils/language/getLanguageName.ts` still takes its `Locale` type from `@date-io/date-fns` 1.3.13. It works, but could use `Locale` from `date-fns` and drop that package later.
 - No blockers.
 
 ---
