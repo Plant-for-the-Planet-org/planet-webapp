@@ -9,9 +9,17 @@ export async function register() {
     Sentry.init({
       enabled: process.env.NODE_ENV === 'production',
       dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
+      // Keep in sync with instrumentation-client.ts, which explains these choices.
+      dataCollection: {
+        userInfo: false,
+        cookies: false,
+        httpBodies: [],
+        stackFrameVariables: false,
+        databaseQueryData: false,
+      },
     });
   }
 }
 
-// Next.js only calls this from v15 onward; on our Next 14 it is inert, and Pages Router server errors are captured by the SDK's automatic data-fetcher and API-route wrapping instead.
+// Next.js calls this for server errors from v15 onward, so it is active on our Next 16.
 export const onRequestError = Sentry.captureRequestError;
