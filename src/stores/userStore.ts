@@ -15,8 +15,15 @@ import { APIError } from '@planet-sdk/common';
 // No real HTTP response was involved (network failure, JSON parsing, a session-id/localStorage failure, ...). Mirrors the INVALID_TOKEN_STATUS_CODE convention in useApi.ts for a synthetic, non-server status code.
 const NON_HTTP_ERROR_STATUS_CODE = 0;
 
-// fetchUserProfile has no single owner - the token effect, the 403 handler, and the impersonation enter/exit screens can all call it around the same time, with no cancellation. This id lets a call detect it has been superseded by a later one, so a slow, stale response cannot overwrite the store with the wrong identity. It is a cheap guard, not real request sequencing (no AbortController, no cancellation) - see review item #14/A3.
-let latestFetchUserProfileRequestId = 0;
+// Multiple callers can start this action at the same time.
+// Starting a new request aborts the previous request.
+// The identity check rejects responses decoded before the abort.
+let activeFetchController: AbortController | null = null;
+
+const supersededError = () =>
+  new APIError(NON_HTTP_ERROR_STATUS_CODE, {
+    message: 'Profile fetch superseded by a newer request',
+  });
 
 type FetchUserProfileParams = {
   token: string;
@@ -99,8 +106,10 @@ export const useUserStore = create<UserStore>()(
         tenantId,
         locale,
       }) => {
-        const requestId = ++latestFetchUserProfileRequestId;
-        const isStale = () => requestId !== latestFetchUserProfileRequestId;
+        activeFetchController?.abort();
+        const controller = new AbortController();
+        activeFetchController = controller;
+        const isStale = () => activeFetchController !== controller;
 
         try {
           const sessionId = await getsessionId();
@@ -118,14 +127,11 @@ export const useUserStore = create<UserStore>()(
               header,
               impersonationData
             ),
+            signal: controller.signal,
           });
 
           // Superseded by a newer fetch: do not commit to store, and do not return a stale identity back to the caller (e.g. ImpersonateUserForm enters impersonation from this return value).
-          if (isStale()) {
-            throw new APIError(NON_HTTP_ERROR_STATUS_CODE, {
-              message: 'Profile fetch superseded by a newer request',
-            });
-          }
+          if (isStale()) throw supersededError();
           set(
             { userProfile: result },
             undefined,
@@ -133,6 +139,9 @@ export const useUserStore = create<UserStore>()(
           );
           return result;
         } catch (error) {
+          // A superseded request's real error (e.g. a 401, or the abort itself) must not reach the caller's error handler and log out a session the newer request may load fine.
+          if (isStale()) throw supersededError();
+
           // Impersonation-specific 403: Handle ONLY in the caller (ImpersonateUserForm).
 
           // This runs only when `impersonationData` is passed to this function.
@@ -166,10 +175,7 @@ export const useUserStore = create<UserStore>()(
 
           // Clear the profile only when the user must sign up again (303) or the session is no longer valid (401).
           // For temporary errors like 500 or network failures, keep the existing profile so the user is not sent to /login.
-          if (
-            !isStale() &&
-            (apiError.statusCode === 303 || apiError.statusCode === 401)
-          ) {
+          if (apiError.statusCode === 303 || apiError.statusCode === 401) {
             set(
               { userProfile: null },
               undefined,

@@ -613,12 +613,17 @@ export default function DetailedAnalysis({
                   render={({ field: { onChange, value } }) => (
                     <MuiDatePicker
                       label={tManageProjects('labelRestorationStarted')}
+                      localeText={{
+                        toolbarTitle: tManageProjects(
+                          'labelRestorationStarted'
+                        ),
+                      }}
                       value={value}
                       onChange={onChange}
-                      renderInput={(props) => <TextField {...props} required />}
+                      slotProps={{ textField: { required: true } }}
                       disableFuture
                       minDate={new Date(new Date().setFullYear(1950))}
-                      inputFormat="d MMMM yyyy"
+                      format="d MMMM yyyy"
                       maxDate={new Date()}
                     />
                   )}
@@ -689,25 +694,25 @@ export default function DetailedAnalysis({
                     render={({ field: { value, onChange } }) => (
                       <MuiDatePicker
                         label={tManageProjects('protectionStartedIN')}
+                        localeText={{
+                          toolbarTitle: tManageProjects('protectionStartedIN'),
+                        }}
                         value={value}
                         onChange={onChange}
-                        renderInput={(props) => (
-                          <TextField
-                            required
-                            fullWidth
-                            {...props}
-                            id={fieldAnchorId('startingProtectionYear')}
-                            error={
+                        slotProps={{
+                          textField: {
+                            required: true,
+                            fullWidth: true,
+                            id: fieldAnchorId('startingProtectionYear'),
+                            error:
                               'startingProtectionYear' in errors &&
-                              errors.startingProtectionYear !== undefined
-                            }
-                            helperText={
+                              errors.startingProtectionYear !== undefined,
+                            helperText:
                               'startingProtectionYear' in errors &&
                               errors.startingProtectionYear !== undefined &&
-                              errors.startingProtectionYear.message
-                            }
-                          />
-                        )}
+                              errors.startingProtectionYear.message,
+                          },
+                        }}
                         disableFuture
                         minDate={new Date(new Date().setFullYear(1950))}
                         views={['year']}
