@@ -40,7 +40,7 @@ const createAuth0App = () => (
   </Auth0Provider>
 );
 
-const NOTICE_TITLE = 'Browser storage is blocked';
+const NOTICE_TITLE = 'Something went wrong';
 
 describe('RequireBrowserStorage', () => {
   it('renders the app and not the notice when storage is available', () => {
@@ -95,7 +95,7 @@ describe('StorageBlocked', () => {
 
     expect(screen.getByRole('heading', { name: NOTICE_TITLE })).toBeTruthy();
     expect(
-      screen.getByText(/This site needs browser storage to work/)
+      screen.getByText(/We use cookies and site data/)
     ).toBeTruthy();
     storageGetters.forEach((getter) => expect(getter).not.toHaveBeenCalled());
   });
