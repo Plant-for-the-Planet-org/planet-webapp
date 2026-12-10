@@ -174,5 +174,7 @@ module.exports = (phase) => {
     silent: true,
     // This app uses the Pages Router only, so there's no App Router navigation to instrument.
     suppressOnRouterTransitionStartWarning: true,
+    // Sentry 11 adds a tunnel route on Vercel builds when this is unset; we don't use it, and it would make Vercel differ from Heroku.
+    tunnelRoute: false,
   });
 };
