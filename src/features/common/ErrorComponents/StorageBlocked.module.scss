@@ -1,4 +1,4 @@
-// The theme CSS variables are set by ThemeProvider, which is not mounted when storage is blocked, so each one has a fallback.
+// The theme never loads on this screen, so its variables are unset. These are the design system values from themeProperties, written out.
 .container {
   display: flex;
   flex-direction: column;
@@ -8,17 +8,49 @@
   min-height: 60vh;
   padding: 24px;
   text-align: center;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+    Arial, sans-serif;
+  color: #333;
+}
+
+.icon {
+  display: flex;
+  padding: 16px;
+  border-radius: 50%;
+  background-color: #007a491a;
+  color: #007a49;
 }
 
 .title {
-  font-size: var(--font-xx-large, 36px);
-  font-weight: 700;
+  font-size: 26px;
   margin: 0;
 }
 
 .message {
   max-width: 480px;
   margin: 0;
-  font-size: var(--font-medium, 18px);
+  font-size: 16px;
   line-height: 1.5;
+
+  a {
+    color: #007a49;
+  }
+}
+
+// Same look as the primary WebappButton, which can't be used here because its colors come from the theme.
+.reloadButton {
+  margin-top: 8px;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 8px;
+  background-color: #007a49;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:hover {
+    background-color: #27ae60;
+  }
 }

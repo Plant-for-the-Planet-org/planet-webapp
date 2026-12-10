@@ -1,6 +1,7 @@
 import * as Sentry from '@sentry/nextjs';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useEffect } from 'react';
+import CookieIcon from '../../../../public/assets/images/icons/CookieIcon';
 import styles from './StorageBlocked.module.scss';
 
 /**
@@ -10,6 +11,7 @@ import styles from './StorageBlocked.module.scss';
  */
 export default function StorageBlocked() {
   const t = useTranslations('Common');
+  const locale = useLocale();
 
   useEffect(() => {
     // The blocked e2e test runs on every Vercel preview, so skip those to keep the count to real visitors.
@@ -25,8 +27,25 @@ export default function StorageBlocked() {
 
   return (
     <main className={styles.container}>
+      <div className={styles.icon} aria-hidden="true">
+        <CookieIcon width={32} height={32} />
+      </div>
       <h1 className={styles.title}>{t('storageBlockedTitle')}</h1>
       <p className={styles.message}>{t('storageBlockedMessage')}</p>
+      <p className={styles.message}>
+        {t.rich('storageBlockedHelp', {
+          privacyLink: (chunks) => (
+            <a href={`https://pp.eco/legal/${locale}/privacy`}>{chunks}</a>
+          ),
+        })}
+      </p>
+      <button
+        type="button"
+        className={styles.reloadButton}
+        onClick={() => window.location.reload()}
+      >
+        {t('storageBlockedReload')}
+      </button>
     </main>
   );
 }
