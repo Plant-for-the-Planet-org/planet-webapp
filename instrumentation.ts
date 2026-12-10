@@ -1,5 +1,6 @@
 import * as Sentry from '@sentry/nextjs';
 
+// Server-side Sentry only: Node.js (pages, API routes) and edge (middleware). Browser errors use instrumentation-client.ts.
 export async function register() {
   // Same init for both runtimes; this app has no runtime-specific Sentry needs.
   if (
@@ -17,6 +18,10 @@ export async function register() {
         stackFrameVariables: false,
         databaseQueryData: false,
       },
+      // Sentry attaches the incoming request to server errors. Its body setting is separate from httpBodies above, so turn it off here too.
+      integrations: [
+        Sentry.requestDataIntegration({ include: { data: false } }),
+      ],
     });
   }
 }
