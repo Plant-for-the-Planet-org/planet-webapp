@@ -39,13 +39,6 @@ export default function StorageBlocked() {
           ),
         })}
       </p>
-      <button
-        type="button"
-        className={styles.reloadButton}
-        onClick={() => window.location.reload()}
-      >
-        {t('storageBlockedReload')}
-      </button>
     </main>
   );
 }
