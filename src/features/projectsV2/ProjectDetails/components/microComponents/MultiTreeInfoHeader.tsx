@@ -1,6 +1,6 @@
 import { localizedAbbreviatedNumber } from '../../../../../utils/getFormattedNumber';
 import styles from '../../styles/InterventionInfo.module.scss';
-import { useLocale, useTranslations } from 'next-intl';
+import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { formatHid } from '../../../../../utils/projectV2';
 import { clsx } from 'clsx';
 
@@ -17,6 +17,7 @@ const MultiTreeInfoHeader = ({
 }: Props) => {
   const tProjectDetails = useTranslations('ProjectDetails');
   const locale = useLocale();
+  const format = useFormatter();
   return (
     <div
       className={clsx(
@@ -33,7 +34,13 @@ const MultiTreeInfoHeader = ({
             1
           ),
           // The message's ICU select matches the literal string 'undefined' to hide the area chunk
-          area: hectaresCovered > 0 ? hectaresCovered.toFixed(3) : 'undefined',
+          area:
+            hectaresCovered > 0
+              ? format.number(hectaresCovered, {
+                  minimumFractionDigits: 3,
+                  maximumFractionDigits: 3,
+                })
+              : 'undefined',
           areaContainer: (chunks) => <span>{chunks}</span>,
         })}
       </div>

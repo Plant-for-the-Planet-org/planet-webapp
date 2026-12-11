@@ -1,0 +1,17 @@
+.globeLoader {
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  animation: bounce 1s ease-in-out infinite;
+}
+
+@keyframes bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(20px);
+  }
+}

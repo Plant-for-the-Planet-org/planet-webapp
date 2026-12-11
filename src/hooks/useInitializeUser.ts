@@ -1,6 +1,7 @@
+import type { APIError } from '@planet-sdk/common';
+
 import { useEffect, useRef } from 'react';
 import { useAuthStore, useTenantStore, useUserStore } from '../stores';
-
 import { useLocale } from 'next-intl';
 import useProfileErrorHandler from './useProfileErrorHandler';
 import { useAuthSession } from './useAuthSession';
@@ -21,7 +22,6 @@ export const useInitializeUser = () => {
     useAuthSession();
   const { handleProfileError } = useProfileErrorHandler();
   // store: state
-  const profileApiError = useUserStore((state) => state.profileApiError);
   const userSlug = useUserStore((state) => state.userProfile?.slug);
   const token = useAuthStore((state) => state.token);
   const profileRefetchNonce = useUserStore(
@@ -34,9 +34,6 @@ export const useInitializeUser = () => {
     (state) => state.setIsImpersonationModeOn
   );
   const exitImpersonation = useUserStore((state) => state.exitImpersonation);
-  const clearProfileApiError = useUserStore(
-    (state) => state.clearProfileApiError
-  );
   const setIsAuthResolved = useAuthStore((state) => state.setIsAuthResolved);
 
   // `isAuthResolved` means the first auth check and profile fetch are finished.
@@ -46,8 +43,16 @@ export const useInitializeUser = () => {
   // This ref tracks whether that first fetch has already finished, so `fetchUserProfile` can focus only on fetching the profile and does not need to change the auth loading state.
   const hasResolvedInitialAuth = useRef(false);
 
+  // The handler changes after every route change (it depends on the router), so the fetch effect reads it through a ref instead of listing it as a dependency, which would refetch the profile on every page change.
+  const handleProfileErrorRef = useRef(handleProfileError);
+  useEffect(() => {
+    handleProfileErrorRef.current = handleProfileError;
+  }, [handleProfileError]);
+
   useEffect(() => {
     if (!token) return;
+    // Guards against a request that this same effect superseded (e.g. a fast token refresh re-running the effect before the previous fetch settles). Without this, the aborted request's `finally` below can still run and resolve auth before the replacement request finishes.
+    let isSuperseded = false;
     // Note: Intentionally not refetching on locale/tenant changes
     fetchUserProfile({
       token,
@@ -60,17 +65,18 @@ export const useInitializeUser = () => {
         clearRedirectCount();
         resetAuthExpiryHandling();
       })
-      .catch((err) => {
-        // API errors are surfaced through `profileApiError` below.
-        // Catching here only prevents an unhandled promise rejection.
-        console.error('[Profile API] Failed to fetch user profile:', err);
+      .catch((err: APIError) => {
+        handleProfileErrorRef.current(err);
       })
       .finally(() => {
-        if (!hasResolvedInitialAuth.current) {
+        if (!isSuperseded && !hasResolvedInitialAuth.current) {
           hasResolvedInitialAuth.current = true;
           setIsAuthResolved(true);
         }
       });
+    return () => {
+      isSuperseded = true;
+    };
   }, [token, profileRefetchNonce, fetchUserProfile, setIsAuthResolved]);
 
   // Drop a stored direct gift to the user's own profile. Runs on every page, since after login the user may not land on the home page, and donate links read the stored gift.
@@ -84,13 +90,6 @@ export const useInitializeUser = () => {
       clearStoredDirectGift();
     }
   }, [userSlug]);
-
-  useEffect(() => {
-    if (!profileApiError) return;
-    handleProfileError(profileApiError);
-    // Clear the error after handling it so it does not run again later.
-    clearProfileApiError();
-  }, [profileApiError, handleProfileError, clearProfileApiError]);
 
   useEffect(() => {
     if (
