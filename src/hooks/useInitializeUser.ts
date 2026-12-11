@@ -40,6 +40,12 @@ export const useInitializeUser = () => {
   // This ref tracks whether that first fetch has already finished, so `fetchUserProfile` can focus only on fetching the profile and does not need to change the auth loading state.
   const hasResolvedInitialAuth = useRef(false);
 
+  // The handler changes after every route change (it depends on the router), so the fetch effect reads it through a ref instead of listing it as a dependency, which would refetch the profile on every page change.
+  const handleProfileErrorRef = useRef(handleProfileError);
+  useEffect(() => {
+    handleProfileErrorRef.current = handleProfileError;
+  }, [handleProfileError]);
+
   useEffect(() => {
     if (!token) return;
     // Guards against a request that this same effect superseded (e.g. a fast token refresh re-running the effect before the previous fetch settles). Without this, the aborted request's `finally` below can still run and resolve auth before the replacement request finishes.
@@ -56,7 +62,7 @@ export const useInitializeUser = () => {
         clearRedirectCount();
       })
       .catch((err: APIError) => {
-        handleProfileError(err);
+        handleProfileErrorRef.current(err);
       })
       .finally(() => {
         if (!isSuperseded && !hasResolvedInitialAuth.current) {
@@ -67,13 +73,7 @@ export const useInitializeUser = () => {
     return () => {
       isSuperseded = true;
     };
-  }, [
-    token,
-    profileRefetchNonce,
-    fetchUserProfile,
-    setIsAuthResolved,
-    handleProfileError,
-  ]);
+  }, [token, profileRefetchNonce, fetchUserProfile, setIsAuthResolved]);
 
   // Drop a stored direct gift to the user's own profile. Runs on every page, since after login the user may not land on the home page, and donate links read the stored gift.
   useEffect(() => {
