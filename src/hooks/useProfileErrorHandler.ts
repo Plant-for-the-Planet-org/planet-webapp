@@ -73,7 +73,7 @@ const useProfileErrorHandler = () => {
             exitImpersonation();
             // Restore the real user's profile.
             if (token) {
-              // The refetch runs without impersonation data, so a further failure is recorded in `profileApiError` and handled here again.
+              // The refetch runs without impersonation data, so a further failure goes through this same handler again.
               fetchUserProfile({ token, tenantId, locale }).catch(
                 (error: APIError) => handleProfileError(error)
               );

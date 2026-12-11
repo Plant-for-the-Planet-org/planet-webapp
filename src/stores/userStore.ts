@@ -43,8 +43,7 @@ interface UserStore {
   enterImpersonation: (impersonationData: ImpersonationData) => void;
   exitImpersonation: () => void;
   refetchUserProfile: () => void;
-  // Failures are returned to the caller (rejected promise), not written to
-  // store state - see #3045.
+  // Failures are returned to the caller (rejected promise), not written to store state - see #3045.
   fetchUserProfile: (params: FetchUserProfileParams) => Promise<User>;
 }
 
@@ -158,9 +157,7 @@ export const useUserStore = create<UserStore>()(
             throw error; // handled by the caller, not the global handler
           }
 
-          // Convert non-API errors into APIError so every caller can rely on
-          // a consistent shape (e.g. read `statusCode`). Keep the original
-          // error details for debugging.
+          // Convert non-API errors into APIError so every caller can rely on a consistent shape (e.g. read `statusCode`). Keep the original error details for debugging.
           let apiError: APIError;
           if (error instanceof APIError) {
             apiError = error;

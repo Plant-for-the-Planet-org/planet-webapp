@@ -12,8 +12,7 @@ vi.mock('../utils/apiRequests/getSessionId', () => ({
 // Only the fields each test reads/asserts on are needed - not a full User.
 const asUser = (profile: Record<string, unknown>) => profile as unknown as User;
 
-// fetchUserProfile only reads `ok`, `status`, and `json()` off the response,
-// so the mock only needs to cover that shape.
+// fetchUserProfile only reads `ok`, `status`, and `json()` off the response, so the mock only needs to cover that shape.
 const fetchResponse = (status: number, body: unknown) =>
   ({
     ok: status >= 200 && status < 300,
@@ -75,9 +74,7 @@ describe('userStore.fetchUserProfile', () => {
     expect(useUserStore.getState().userProfile).toBeNull();
   });
 
-  // Regression: the caller now owns error handling and reads `statusCode` off
-  // the rejection, so a plain network failure must also arrive as an APIError
-  // rather than the raw fetch error.
+  // Regression: the caller now owns error handling and reads `statusCode` off the rejection, so a plain network failure must also arrive as an APIError rather than the raw fetch error.
   it('normalizes a network failure into an APIError instead of rejecting with the raw error', async () => {
     const networkError = new TypeError('Failed to fetch');
     vi.mocked(fetch).mockRejectedValue(networkError);

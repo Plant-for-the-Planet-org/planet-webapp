@@ -101,8 +101,7 @@ const ImpersonateUserForm = (): ReactElement => {
         router.push(localizedPath('/profile'));
       } catch (err) {
         if (err instanceof APIError) {
-          // A 403 here means the target email/support pin pair was rejected -
-          // handle it locally instead of through the global error handler.
+          // A 403 here means the target email/support pin pair was rejected - handle it locally instead of through the global error handler.
           if (err.statusCode === 403) {
             setIsInvalidEmail(true);
           } else {
