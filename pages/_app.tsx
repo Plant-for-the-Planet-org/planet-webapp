@@ -142,13 +142,16 @@ const PlanetWeb = ({
         <Auth0Provider
           domain={domain}
           clientId={clientId}
-          redirectUri={
-            typeof window !== 'undefined' ? window.location.origin : ''
-          }
-          audience={'urn:plant-for-the-planet'}
+          authorizationParams={{
+            redirect_uri:
+              typeof window !== 'undefined' ? window.location.origin : '',
+            audience: 'urn:plant-for-the-planet',
+          }}
           cacheLocation={'localstorage'}
           onRedirectCallback={onRedirectCallback}
           useRefreshTokens={true}
+          // v2 defaults this to false; true keeps the v1 iframe fallback when no refresh token is stored.
+          useRefreshTokensFallback={true}
         >
           <StoreInitializer isMobile={isMobile} tenantConfig={tenantConfig} />
           <ThemeProvider>
