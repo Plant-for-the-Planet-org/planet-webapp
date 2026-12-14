@@ -32,7 +32,7 @@ const Layout = dynamic(() => import('../src/features/common/Layout'), {
 });
 
 const onRedirectCallback = (appState?: AppState) => {
-  // Auth0 v2 passes {} when login started without appState. Navigating to '/' then would unmount /login before it reads redirectLink, so only navigate when a returnTo was set.
+  // Auth0 v2 always passes an appState object (it sets response_type), so check returnTo, not appState. Navigating to '/' without a returnTo would unmount /login before it reads redirectLink.
   if (appState?.returnTo) Router.replace(appState.returnTo);
 };
 
