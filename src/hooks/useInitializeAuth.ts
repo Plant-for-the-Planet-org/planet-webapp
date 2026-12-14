@@ -10,7 +10,7 @@ export const useInitializeAuth = () => {
   const {
     isAuthLoading,
     isAuthenticated,
-    loginWithRedirect,
+    redirectToAuth0Login,
     getAccessTokenSilently,
   } = useAuthSession();
   // store: action
@@ -28,17 +28,13 @@ export const useInitializeAuth = () => {
 
     registerRedirectAttempt();
 
-    loginWithRedirect({
-      redirectUri: `${window.location.origin}/login`,
-      // Legacy compatibility read, kept until Auth0 redirects are migrated off localStorage.language (see issue #3234).
-      ui_locales: localStorage.getItem('language') || 'en',
-    });
-  }, [loginWithRedirect, setIsAuthResolved, setHasAuthFailed]);
+    redirectToAuth0Login();
+  }, [redirectToAuth0Login, setIsAuthResolved, setHasAuthFailed]);
 
   const loadToken = useCallback(async () => {
     try {
       const accessToken = await getAccessTokenSilently();
-      setToken(accessToken);
+      setToken(accessToken ?? null);
 
       // If the token is empty, the profile fetch will not run because it needs a valid token. So auth must be resolved here instead.
       //
