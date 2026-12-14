@@ -32,8 +32,8 @@ const Layout = dynamic(() => import('../src/features/common/Layout'), {
 });
 
 const onRedirectCallback = (appState?: AppState) => {
-  // Use Next.js's Router.replace method to replace the url
-  if (appState) Router.replace(appState?.returnTo || '/');
+  // Auth0 v2 passes {} when login started without appState. Navigating to '/' then would unmount /login before it reads redirectLink, so only navigate when a returnTo was set.
+  if (appState?.returnTo) Router.replace(appState.returnTo);
 };
 
 // Client-side cache, shared for the whole session of the user in the browser.
