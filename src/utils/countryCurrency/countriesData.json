@@ -770,9 +770,9 @@
   {
     "countryName": "Bulgaria",
     "countryCode": "BG",
-    "currencyName": "Lev",
-    "currencyCode": "BGN",
-    "currencyCountryFlag": "BG",
+    "currencyName": "Euro",
+    "currencyCode": "EUR",
+    "currencyCountryFlag": "EU",
     "languageCode": "en"
   },
   {
