@@ -1,9 +1,9 @@
 import type { Tenant } from '@planet-sdk/common/build/types/tenant';
-import type { CurrencyCode } from '@planet-sdk/common';
 
 import getsessionId from './apiRequests/getSessionId';
 import countriesData from '../utils/countryCurrency/countriesData.json';
 import { useCurrencyStore } from '../stores/currencyStore';
+import { getStoredCurrencyCode } from './countryCurrency/getStoredCurrencyCode';
 
 export async function storeConfig(tenantConfig: Tenant) {
   const { resolveGeoCurrencyCode } = useCurrencyStore.getState();
@@ -39,10 +39,8 @@ export async function storeConfig(tenantConfig: Tenant) {
     if (!localStorage.getItem('currencyCode') && config.currency) {
       localStorage.setItem('currencyCode', config.currency);
     }
-    // Read back from storage: the geo currency on a first visit, or the visitor's saved one. If this ever runs before `initializeCurrencyCode`, a returning visitor still gets their own currency, not the EUR placeholder.
-    resolveGeoCurrencyCode(
-      localStorage.getItem('currencyCode') as CurrencyCode | null
-    );
+    // Read back from storage: the geo currency on a first visit, or the visitor's saved one. If this ever runs before `initializeCurrencyCode`, a returning visitor still gets their own currency, not the EUR placeholder. A retired geo code such as HRK is swapped and saved here.
+    resolveGeoCurrencyCode(getStoredCurrencyCode());
   } catch (err) {
     console.log(`Something went wrong: ${err}`);
     // Any failure, including the session lookup before the fetch starts, must still unblock currency-dependent requests. A `.catch` on the fetch would miss that one.
