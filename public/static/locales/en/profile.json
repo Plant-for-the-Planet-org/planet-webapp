@@ -60,7 +60,9 @@
       "anonymousUser": "an anonymous user",
       "contributionCountOverflow": "+{additionalCount, plural, =1 {# contribution} other {# contributions}}",
       "treesRegisteredHeadline": "{count, plural, =1 {# Tree} other {# Trees}}",
-      "registrationLabel": "Registered"
+      "registrationLabel": "Registered",
+      "treemapperLabel": "Registered with TreeMapper",
+      "treemapperLastRegistered": "Last on {date}"
     },
     "donatePopup": {
       "totalContribution": "+{count, plural, =1 {# Contribution} other {# Contributions}}",
@@ -84,6 +86,8 @@
       "conservedArea": "{unit, number} m² conserved",
       "conservedAreaAgainstTarget": "{count, number} of {unit, number} m² conserved",
       "totalGiftFromCommunity": "{quantity, number} from your community",
+      "totalFromTreemapper": "{quantity, number} from TreeMapper",
+      "targetMarker": "Target: {target, number}",
       "editTarget": "Edit Target",
       "setTarget": "Set Target",
       "plantedTreesTarget": "Planted trees target",
