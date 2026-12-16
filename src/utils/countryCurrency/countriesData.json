@@ -106,15 +106,15 @@
   {
     "countryName": "American Samoa",
     "countryCode": "AS",
-    "currencyName": "Euros",
-    "currencyCode": "EUR",
-    "currencyCountryFlag": "EU",
+    "currencyName": "USD",
+    "currencyCode": "USD",
+    "currencyCountryFlag": "US",
     "languageCode": "en"
   },
   {
     "countryName": "Andorra",
     "countryCode": "AD",
-    "currencyName": "Euros",
+    "currencyName": "Euro",
     "currencyCode": "EUR",
     "currencyCountryFlag": "EU",
     "languageCode": "en"
@@ -122,7 +122,7 @@
   {
     "countryName": "Austria",
     "countryCode": "AT",
-    "currencyName": "Euros",
+    "currencyName": "Euro",
     "currencyCode": "EUR",
     "currencyCountryFlag": "EU",
     "languageCode": "en"
@@ -130,7 +130,7 @@
   {
     "countryName": "Belgium",
     "countryCode": "BE",
-    "currencyName": "Euros",
+    "currencyName": "Euro",
     "currencyCode": "EUR",
     "currencyCountryFlag": "EU",
     "languageCode": "en"
@@ -138,7 +138,7 @@
   {
     "countryName": "Finland",
     "countryCode": "FI",
-    "currencyName": "Euros",
+    "currencyName": "Euro",
     "currencyCode": "EUR",
     "currencyCountryFlag": "EU",
     "languageCode": "en"
@@ -146,7 +146,7 @@
   {
     "countryName": "France",
     "countryCode": "FR",
-    "currencyName": "Euros",
+    "currencyName": "Euro",
     "currencyCode": "EUR",
     "currencyCountryFlag": "EU",
     "languageCode": "en"
@@ -154,7 +154,7 @@
   {
     "countryName": "French Guiana",
     "countryCode": "GF",
-    "currencyName": "Euros",
+    "currencyName": "Euro",
     "currencyCode": "EUR",
     "currencyCountryFlag": "EU",
     "languageCode": "en"
@@ -162,7 +162,7 @@
   {
     "countryName": "French Southern Territories",
     "countryCode": "TF",
-    "currencyName": "Euros",
+    "currencyName": "Euro",
     "currencyCode": "EUR",
     "currencyCountryFlag": "EU",
     "languageCode": "en"
@@ -170,7 +170,7 @@
   {
     "countryName": "Germany",
     "countryCode": "DE",
-    "currencyName": "Euros",
+    "currencyName": "Euro",
     "currencyCode": "EUR",
     "currencyCountryFlag": "EU",
     "languageCode": "de"
@@ -178,7 +178,7 @@
   {
     "countryName": "Greece",
     "countryCode": "GR",
-    "currencyName": "Euros",
+    "currencyName": "Euro",
     "currencyCode": "EUR",
     "currencyCountryFlag": "EU",
     "languageCode": "en"
@@ -186,7 +186,7 @@
   {
     "countryName": "Guadeloupe",
     "countryCode": "GP",
-    "currencyName": "Euros",
+    "currencyName": "Euro",
     "currencyCode": "EUR",
     "currencyCountryFlag": "EU",
     "languageCode": "en"
@@ -194,7 +194,7 @@
   {
     "countryName": "Ireland",
     "countryCode": "IE",
-    "currencyName": "Euros",
+    "currencyName": "Euro",
     "currencyCode": "EUR",
     "currencyCountryFlag": "EU",
     "languageCode": "en"
@@ -202,7 +202,7 @@
   {
     "countryName": "Italy",
     "countryCode": "IT",
-    "currencyName": "Euros",
+    "currencyName": "Euro",
     "currencyCode": "EUR",
     "currencyCountryFlag": "EU",
     "languageCode": "en"
@@ -210,7 +210,7 @@
   {
     "countryName": "Luxembourg",
     "countryCode": "LU",
-    "currencyName": "Euros",
+    "currencyName": "Euro",
     "currencyCode": "EUR",
     "currencyCountryFlag": "EU",
     "languageCode": "en"
@@ -218,7 +218,7 @@
   {
     "countryName": "Martinique",
     "countryCode": "MQ",
-    "currencyName": "Euros",
+    "currencyName": "Euro",
     "currencyCode": "EUR",
     "currencyCountryFlag": "EU",
     "languageCode": "en"
@@ -226,7 +226,7 @@
   {
     "countryName": "Mayotte",
     "countryCode": "YT",
-    "currencyName": "Euros",
+    "currencyName": "Euro",
     "currencyCode": "EUR",
     "currencyCountryFlag": "EU",
     "languageCode": "en"
@@ -234,7 +234,7 @@
   {
     "countryName": "Monaco",
     "countryCode": "MC",
-    "currencyName": "Euros",
+    "currencyName": "Euro",
     "currencyCode": "EUR",
     "currencyCountryFlag": "EU",
     "languageCode": "en"
@@ -242,7 +242,7 @@
   {
     "countryName": "Netherlands",
     "countryCode": "NL",
-    "currencyName": "Euros",
+    "currencyName": "Euro",
     "currencyCode": "EUR",
     "currencyCountryFlag": "EU",
     "languageCode": "en"
@@ -250,7 +250,7 @@
   {
     "countryName": "Portugal",
     "countryCode": "PT",
-    "currencyName": "Euros",
+    "currencyName": "Euro",
     "currencyCode": "EUR",
     "currencyCountryFlag": "EU",
     "languageCode": "en"
@@ -258,7 +258,7 @@
   {
     "countryName": "Reunion",
     "countryCode": "RE",
-    "currencyName": "Euros",
+    "currencyName": "Euro",
     "currencyCode": "EUR",
     "currencyCountryFlag": "EU",
     "languageCode": "en"
@@ -274,7 +274,7 @@
   {
     "countryName": "San Marino",
     "countryCode": "SM",
-    "currencyName": "Euros",
+    "currencyName": "Euro",
     "currencyCode": "EUR",
     "currencyCountryFlag": "EU",
     "languageCode": "en"
@@ -282,7 +282,7 @@
   {
     "countryName": "Slovenia",
     "countryCode": "SI",
-    "currencyName": "Euros",
+    "currencyName": "Euro",
     "currencyCode": "EUR",
     "currencyCountryFlag": "EU",
     "languageCode": "en"
@@ -290,7 +290,7 @@
   {
     "countryName": "Spain",
     "countryCode": "ES",
-    "currencyName": "Euros",
+    "currencyName": "Euro",
     "currencyCode": "EUR",
     "currencyCountryFlag": "EU",
     "languageCode": "es"
@@ -298,7 +298,7 @@
   {
     "countryName": "Vatican City State (Holy See)",
     "countryCode": "VA",
-    "currencyName": "Euros",
+    "currencyName": "Euro",
     "currencyCode": "EUR",
     "currencyCountryFlag": "EU",
     "languageCode": "en"
@@ -554,9 +554,9 @@
   {
     "countryName": "Aruba",
     "countryCode": "AW",
-    "currencyName": "Netherlands Antilles Guilder",
-    "currencyCode": "ANG",
-    "currencyCountryFlag": "AN",
+    "currencyName": "Aruban Florin",
+    "currencyCode": "AWG",
+    "currencyCountryFlag": "AW",
     "languageCode": "en"
   },
   {
@@ -770,9 +770,9 @@
   {
     "countryName": "Bulgaria",
     "countryCode": "BG",
-    "currencyName": "Lev",
-    "currencyCode": "BGN",
-    "currencyCountryFlag": "BG",
+    "currencyName": "Euro",
+    "currencyCode": "EUR",
+    "currencyCountryFlag": "EU",
     "languageCode": "en"
   },
   {
@@ -890,7 +890,7 @@
   {
     "countryName": "Croatia (Hrvatska)",
     "countryCode": "HR",
-    "currencyName": "Euros",
+    "currencyName": "Euro",
     "currencyCode": "EUR",
     "currencyCountryFlag": "HR",
     "languageCode": "en"
@@ -906,9 +906,9 @@
   {
     "countryName": "Cyprus",
     "countryCode": "CY",
-    "currencyName": "Cypriot Pound",
-    "currencyCode": "CYP",
-    "currencyCountryFlag": "CY",
+    "currencyName": "Euro",
+    "currencyCode": "EUR",
+    "currencyCountryFlag": "EU",
     "languageCode": "en"
   },
   {
@@ -978,9 +978,9 @@
   {
     "countryName": "Ecuador",
     "countryCode": "EC",
-    "currencyName": "Sucre",
-    "currencyCode": "ECS",
-    "currencyCountryFlag": "EC",
+    "currencyName": "USD",
+    "currencyCode": "USD",
+    "currencyCountryFlag": "US",
     "languageCode": "en"
   },
   {
@@ -994,9 +994,9 @@
   {
     "countryName": "El Salvador",
     "countryCode": "SV",
-    "currencyName": "Salvadoran Colon",
-    "currencyCode": "SVC",
-    "currencyCountryFlag": "SV",
+    "currencyName": "USD",
+    "currencyCode": "USD",
+    "currencyCountryFlag": "US",
     "languageCode": "en"
   },
   {
@@ -1018,9 +1018,9 @@
   {
     "countryName": "Estonia",
     "countryCode": "EE",
-    "currencyName": "Estonian Kroon",
-    "currencyCode": "EEK",
-    "currencyCountryFlag": "EE",
+    "currencyName": "Euro",
+    "currencyCode": "EUR",
+    "currencyCountryFlag": "EU",
     "languageCode": "en"
   },
   {
@@ -1242,9 +1242,9 @@
   {
     "countryName": "Latvia",
     "countryCode": "LV",
-    "currencyName": "Lat",
-    "currencyCode": "LVL",
-    "currencyCountryFlag": "LV",
+    "currencyName": "Euro",
+    "currencyCode": "EUR",
+    "currencyCountryFlag": "EU",
     "languageCode": "en"
   },
   {
@@ -1298,9 +1298,9 @@
   {
     "countryName": "Lithuania",
     "countryCode": "LT",
-    "currencyName": "Lita",
-    "currencyCode": "LTL",
-    "currencyCountryFlag": "LT",
+    "currencyName": "Euro",
+    "currencyCode": "EUR",
+    "currencyCountryFlag": "EU",
     "languageCode": "en"
   },
   {
@@ -1354,9 +1354,9 @@
   {
     "countryName": "Malta",
     "countryCode": "MT",
-    "currencyName": "Maltese Lira",
-    "currencyCode": "MTL",
-    "currencyCountryFlag": "MT",
+    "currencyName": "Euro",
+    "currencyCode": "EUR",
+    "currencyCountryFlag": "EU",
     "languageCode": "en"
   },
   {
@@ -1602,9 +1602,9 @@
   {
     "countryName": "Slovakia",
     "countryCode": "SK",
-    "currencyName": "Koruna",
-    "currencyCode": "SKK",
-    "currencyCountryFlag": "SK",
+    "currencyName": "Euro",
+    "currencyCode": "EUR",
+    "currencyCountryFlag": "EU",
     "languageCode": "en"
   },
   {
@@ -1890,9 +1890,9 @@
   {
     "countryName": "Guernsey",
     "countryCode": "GG",
-    "currencyName": "Guernsey pound",
-    "currencyCode": "GGP",
-    "currencyCountryFlag": "GG",
+    "currencyName": "Sterling",
+    "currencyCode": "GBP",
+    "currencyCountryFlag": "GB",
     "languageCode": "en"
   },
   {
@@ -1938,9 +1938,9 @@
   {
     "countryName": "Saint Martin (French part)",
     "countryCode": "MF",
-    "currencyName": "Netherlands Antillean guilder",
-    "currencyCode": "ANG",
-    "currencyCountryFlag": "AN",
+    "currencyName": "Euro",
+    "currencyCode": "EUR",
+    "currencyCountryFlag": "EU",
     "languageCode": "en"
   },
   {

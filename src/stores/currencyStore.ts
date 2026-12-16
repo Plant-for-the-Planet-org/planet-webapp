@@ -5,6 +5,7 @@ import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 import { useErrorHandlingStore } from './errorHandlingStore';
 import { handleError } from '@planet-sdk/common';
+import { getStoredCurrencyCode } from '../utils/countryCurrency/getStoredCurrencyCode';
 
 type CurrencyList = {
   [key in CurrencyCode]?: string;
@@ -76,14 +77,8 @@ export const useCurrencyStore = create<CurrencyStore>()(
       initializeCurrencyCode: () => {
         if (typeof window === 'undefined') return;
 
-        let storedCurrency: CurrencyCode | null = null;
-        try {
-          storedCurrency = localStorage.getItem(
-            'currencyCode'
-          ) as CurrencyCode | null;
-        } catch {
-          // Storage can be blocked outright in a cross-origin embed. `resolveGeoCurrencyCode` still resolves this to the default once `storeConfig`'s fetch settles.
-        }
+        // Storage can be blocked outright in a cross-origin embed, and then this is `null`. `resolveGeoCurrencyCode` still resolves this to the default once `storeConfig`'s fetch settles.
+        const storedCurrency = getStoredCurrencyCode();
 
         // Resolve immediately only when a stored or explicitly selected currency exists. Otherwise, wait for `resolveGeoCurrencyCode` to avoid using the EUR placeholder.
         if (!storedCurrency) return;
