@@ -104,11 +104,6 @@ export const useFetchLayers = () => {
         const { items } = (await response.json()) as { items: GlobalLayer[] };
         const layersData = toExploreLayersData(items);
 
-        if (Object.keys(layersData).length === 0) {
-          setExploreLayersData(null);
-          return;
-        }
-
         // Update isAvailable in mapSettingsConfig based on API response
         Object.entries(mapSettingsConfig).forEach(([key, section]) => {
           if (key === 'projects') {
@@ -123,7 +118,8 @@ export const useFetchLayers = () => {
           }
         });
 
-        setExploreLayersData(layersData);
+        const hasLayers = Object.keys(layersData).length > 0;
+        setExploreLayersData(hasLayers ? layersData : null);
       } catch (error) {
         console.error('Error fetching layers:', error);
         setExploreLayersData(null);
