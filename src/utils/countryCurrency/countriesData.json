@@ -906,9 +906,9 @@
   {
     "countryName": "Cyprus",
     "countryCode": "CY",
-    "currencyName": "Cypriot Pound",
-    "currencyCode": "CYP",
-    "currencyCountryFlag": "CY",
+    "currencyName": "Euro",
+    "currencyCode": "EUR",
+    "currencyCountryFlag": "EU",
     "languageCode": "en"
   },
   {
@@ -1018,9 +1018,9 @@
   {
     "countryName": "Estonia",
     "countryCode": "EE",
-    "currencyName": "Estonian Kroon",
-    "currencyCode": "EEK",
-    "currencyCountryFlag": "EE",
+    "currencyName": "Euro",
+    "currencyCode": "EUR",
+    "currencyCountryFlag": "EU",
     "languageCode": "en"
   },
   {
@@ -1242,9 +1242,9 @@
   {
     "countryName": "Latvia",
     "countryCode": "LV",
-    "currencyName": "Lat",
-    "currencyCode": "LVL",
-    "currencyCountryFlag": "LV",
+    "currencyName": "Euro",
+    "currencyCode": "EUR",
+    "currencyCountryFlag": "EU",
     "languageCode": "en"
   },
   {
@@ -1298,9 +1298,9 @@
   {
     "countryName": "Lithuania",
     "countryCode": "LT",
-    "currencyName": "Lita",
-    "currencyCode": "LTL",
-    "currencyCountryFlag": "LT",
+    "currencyName": "Euro",
+    "currencyCode": "EUR",
+    "currencyCountryFlag": "EU",
     "languageCode": "en"
   },
   {
@@ -1354,9 +1354,9 @@
   {
     "countryName": "Malta",
     "countryCode": "MT",
-    "currencyName": "Maltese Lira",
-    "currencyCode": "MTL",
-    "currencyCountryFlag": "MT",
+    "currencyName": "Euro",
+    "currencyCode": "EUR",
+    "currencyCountryFlag": "EU",
     "languageCode": "en"
   },
   {
@@ -1602,9 +1602,9 @@
   {
     "countryName": "Slovakia",
     "countryCode": "SK",
-    "currencyName": "Koruna",
-    "currencyCode": "SKK",
-    "currencyCountryFlag": "SK",
+    "currencyName": "Euro",
+    "currencyCode": "EUR",
+    "currencyCountryFlag": "EU",
     "languageCode": "en"
   },
   {
