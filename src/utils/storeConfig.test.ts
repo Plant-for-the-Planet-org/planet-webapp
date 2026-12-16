@@ -65,4 +65,16 @@ describe('storeConfig currency', () => {
     });
     expect(localStorage.getItem('currencyCode')).toBe('USD');
   });
+
+  it('swaps a retired config currency and saves the fix', async () => {
+    mockConfigResponse({ country: 'HR', currency: 'HRK' });
+
+    await storeConfig(TENANT);
+
+    expect(currency()).toEqual({
+      isCurrencyResolved: true,
+      currencyCode: 'EUR',
+    });
+    expect(localStorage.getItem('currencyCode')).toBe('EUR');
+  });
 });
