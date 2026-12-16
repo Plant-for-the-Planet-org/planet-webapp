@@ -106,9 +106,9 @@
   {
     "countryName": "American Samoa",
     "countryCode": "AS",
-    "currencyName": "Euro",
-    "currencyCode": "EUR",
-    "currencyCountryFlag": "EU",
+    "currencyName": "USD",
+    "currencyCode": "USD",
+    "currencyCountryFlag": "US",
     "languageCode": "en"
   },
   {
@@ -554,9 +554,9 @@
   {
     "countryName": "Aruba",
     "countryCode": "AW",
-    "currencyName": "Netherlands Antilles Guilder",
-    "currencyCode": "ANG",
-    "currencyCountryFlag": "AN",
+    "currencyName": "Aruban Florin",
+    "currencyCode": "AWG",
+    "currencyCountryFlag": "AW",
     "languageCode": "en"
   },
   {
@@ -978,9 +978,9 @@
   {
     "countryName": "Ecuador",
     "countryCode": "EC",
-    "currencyName": "Sucre",
-    "currencyCode": "ECS",
-    "currencyCountryFlag": "EC",
+    "currencyName": "USD",
+    "currencyCode": "USD",
+    "currencyCountryFlag": "US",
     "languageCode": "en"
   },
   {
@@ -994,9 +994,9 @@
   {
     "countryName": "El Salvador",
     "countryCode": "SV",
-    "currencyName": "Salvadoran Colon",
-    "currencyCode": "SVC",
-    "currencyCountryFlag": "SV",
+    "currencyName": "USD",
+    "currencyCode": "USD",
+    "currencyCountryFlag": "US",
     "languageCode": "en"
   },
   {
@@ -1890,9 +1890,9 @@
   {
     "countryName": "Guernsey",
     "countryCode": "GG",
-    "currencyName": "Guernsey pound",
-    "currencyCode": "GGP",
-    "currencyCountryFlag": "GG",
+    "currencyName": "Sterling",
+    "currencyCode": "GBP",
+    "currencyCountryFlag": "GB",
     "languageCode": "en"
   },
   {
@@ -1938,9 +1938,9 @@
   {
     "countryName": "Saint Martin (French part)",
     "countryCode": "MF",
-    "currencyName": "Netherlands Antillean guilder",
-    "currencyCode": "ANG",
-    "currencyCountryFlag": "AN",
+    "currencyName": "Euro",
+    "currencyCode": "EUR",
+    "currencyCountryFlag": "EU",
     "languageCode": "en"
   },
   {
