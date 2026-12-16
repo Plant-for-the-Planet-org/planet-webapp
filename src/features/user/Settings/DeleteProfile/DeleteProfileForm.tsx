@@ -14,6 +14,8 @@ import { useRouter } from 'next/router';
 import { useAuthSession } from '../../../../hooks/useAuthSession';
 import { useUserStore, useErrorHandlingStore } from '../../../../stores';
 
+type DeleteBlocker = 'subscriptions' | 'planetCash';
+
 export default function DeleteProfileForm() {
   const { logoutUser } = useAuthSession();
   const tCommon = useTranslations('Common');
@@ -22,7 +24,7 @@ export default function DeleteProfileForm() {
   const { deleteApiAuthenticated } = useApi();
   // local state
   const [isUploadingData, setIsUploadingData] = useState(false);
-  const [isModalOpen, setIsModalOpen] = useState(false); //true when subscriptions are present
+  const [blocker, setBlocker] = useState<DeleteBlocker | null>(null);
   const [canDeleteAccount, setCanDeleteAccount] = useState(false);
   // store: state
   const userEmail = useUserStore((state) => state.userProfile?.email);
@@ -46,7 +48,11 @@ export default function DeleteProfileForm() {
       for (const error of serializedErrors) {
         switch (error.message) {
           case 'active_subscriptions':
-            setIsModalOpen(true);
+            setBlocker('subscriptions');
+            break;
+
+          case 'planet_cash_balance':
+            setBlocker('planetCash');
             break;
 
           default:
@@ -58,17 +64,19 @@ export default function DeleteProfileForm() {
       setErrors(_serializedErrors);
     }
   };
-  const handleSubscriptions = () => {
-    setIsModalOpen(false);
-    router.push(localizedPath('/profile/recurrency'));
+  const handleShowBlocker = () => {
+    const path =
+      blocker === 'planetCash' ? '/profile/planetcash' : '/profile/recurrency';
+    setBlocker(null);
+    router.push(localizedPath(path));
   };
 
   const closeModal = () => {
-    setIsModalOpen(false);
+    setBlocker(null);
     setCanDeleteAccount(false);
   };
 
-  return !isModalOpen ? (
+  return blocker === null ? (
     <StyledForm>
       <div className="inputContainer">
         <p>
@@ -121,13 +129,25 @@ export default function DeleteProfileForm() {
     </StyledForm>
   ) : (
     <CustomModal
-      isOpen={isModalOpen}
-      handleContinue={handleSubscriptions}
+      isOpen
+      handleContinue={handleShowBlocker}
       handleCancel={closeModal}
-      continueButtonText={tCommon('showSubscriptions')}
+      continueButtonText={
+        blocker === 'planetCash'
+          ? tCommon('showPlanetCash')
+          : tCommon('showSubscriptions')
+      }
       cancelButtonText={tCommon('cancel')}
-      modalTitle={tCommon('modalTitle')}
-      modalSubtitle={tCommon('modalSubtitle')}
+      modalTitle={
+        blocker === 'planetCash'
+          ? tCommon('planetCashBalanceModalTitle')
+          : tCommon('modalTitle')
+      }
+      modalSubtitle={
+        blocker === 'planetCash'
+          ? tCommon('planetCashBalanceModalSubtitle')
+          : tCommon('modalSubtitle')
+      }
     />
   );
 }
