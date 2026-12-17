@@ -9,6 +9,7 @@ import ForestProgressItem from './ForestProgressItem';
 import {
   checkProgressEnabled,
   aggregateProgressData,
+  countNewTreemapperTrees,
 } from '../../../../utils/myForestUtils';
 
 type ForestProgressProp = {
@@ -21,6 +22,7 @@ interface ProgressBarsProps {
   conservationTarget: number;
   profilePageType: ProfilePageType;
   treesDonated: number;
+  treemapperTreeCount: number;
   areaRestored: number;
   areaConserved: number;
 }
@@ -28,6 +30,7 @@ interface ProgressBarsProps {
 const ProgressBars = ({
   handleEditTargets,
   treesDonated,
+  treemapperTreeCount,
   areaRestored,
   areaConserved,
   treeTarget,
@@ -53,6 +56,7 @@ const ProgressBars = ({
             (contributionStats?.treesDonated.personal ?? 0) +
             (contributionStats?.treesRegistered ?? 0)
           }
+          treemapper={treemapperTreeCount}
           profilePageType={profilePageType}
         />
       )}
@@ -87,8 +91,17 @@ const ForestProgress = ({ profilePageType }: ForestProgressProp) => {
   const contributionStats = useMyForestStore(
     (state) => state.contributionsResult?.stats
   );
-  const { treesDonated, areaRestored, areaConserved } =
-    aggregateProgressData(contributionStats);
+  const treemapperTrees = useMyForestStore((state) => state.treemapperTrees);
+  const treemapperTreeCount =
+    profilePageType === 'private'
+      ? countNewTreemapperTrees(treemapperTrees)
+      : 0;
+  const {
+    treesDonated: platformTrees,
+    areaRestored,
+    areaConserved,
+  } = aggregateProgressData(contributionStats);
+  const treesDonated = platformTrees + treemapperTreeCount;
   const treeTarget = userTargets?.treesDonated ?? 0;
   const restorationTarget = userTargets?.areaRestored ?? 0;
   const conservationTarget = userTargets?.areaConserved ?? 0;
@@ -127,6 +140,7 @@ const ForestProgress = ({ profilePageType }: ForestProgressProp) => {
   const progressBarsProps = {
     handleEditTargets,
     treesDonated,
+    treemapperTreeCount,
     areaRestored,
     areaConserved,
     treeTarget,
