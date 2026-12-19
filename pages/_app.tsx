@@ -32,8 +32,8 @@ const Layout = dynamic(() => import('../src/features/common/Layout'), {
 });
 
 const onRedirectCallback = (appState?: AppState) => {
-  // Use Next.js's Router.replace method to replace the url
-  if (appState) Router.replace(appState?.returnTo || '/');
+  // Auth0 v2 always passes an appState object (it sets response_type), so check returnTo, not appState. Navigating to '/' without a returnTo would unmount /login before it reads redirectLink.
+  if (appState?.returnTo) Router.replace(appState.returnTo);
 };
 
 // Client-side cache, shared for the whole session of the user in the browser.
@@ -142,13 +142,16 @@ const PlanetWeb = ({
         <Auth0Provider
           domain={domain}
           clientId={clientId}
-          redirectUri={
-            typeof window !== 'undefined' ? window.location.origin : ''
-          }
-          audience={'urn:plant-for-the-planet'}
+          authorizationParams={{
+            redirect_uri:
+              typeof window !== 'undefined' ? window.location.origin : '',
+            audience: 'urn:plant-for-the-planet',
+          }}
           cacheLocation={'localstorage'}
           onRedirectCallback={onRedirectCallback}
           useRefreshTokens={true}
+          // v2 defaults this to false; true keeps the v1 iframe fallback when no refresh token is stored.
+          useRefreshTokensFallback={true}
         >
           <StoreInitializer isMobile={isMobile} tenantConfig={tenantConfig} />
           <ThemeProvider>

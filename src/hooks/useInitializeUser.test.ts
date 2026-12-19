@@ -18,7 +18,7 @@ vi.mock('./useAuthSession', () => ({
   useAuthSession: () => ({
     isAuthLoading: true,
     isAuthenticated: false,
-    loginWithRedirect: vi.fn(),
+    redirectToAuth0Login: vi.fn(),
     auth0User: undefined,
     auth0Error: undefined,
   }),
