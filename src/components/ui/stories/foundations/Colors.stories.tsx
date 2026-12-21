@@ -246,11 +246,11 @@ const ColorsPage = () => {
         title="Status"
         intro="Three tokens each. The base color is for dots and icons. The -soft color is the fill. The -foreground color is the text on that fill. Never put white text on a status color."
       >
-        <div className="flex flex-col rounded-lg border">
+        <div className="flex flex-col divide-y rounded-lg border">
           {STATUSES.map((status) => (
             <div
               key={status.name}
-              className="grid grid-cols-1 items-center gap-3 border-b p-4 last:border-b-0 md:grid-cols-4"
+              className="grid grid-cols-1 items-center gap-3 p-4 md:grid-cols-4"
             >
               <span
                 className={cn(

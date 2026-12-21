@@ -50,6 +50,24 @@
     border-color: hsl(var(--border));
   }
 
+  /**
+   * Same gap for `divide-x` and `divide-y`: the class sits on the parent, but the
+   * lines are borders on its children, which carry no border class. This gives
+   * the direct children a border style. `border-width: 0` stops the browser's
+   * default 3px border, and the divide utility's own selector is more specific,
+   * so its 1px line still wins.
+   */
+  [class~='divide-x'] > *,
+  [class~='divide-y'] > *,
+  [class*='divide-x-'] > *,
+  [class*='divide-y-'] > *,
+  [class*=':divide-x'] > *,
+  [class*=':divide-y'] > * {
+    border-width: 0;
+    border-style: solid;
+    border-color: hsl(var(--border));
+  }
+
   :root,
   [data-theme='light'] {
     --background: 0 0% 100%; /* #FFFFFF white */
