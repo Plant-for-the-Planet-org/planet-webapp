@@ -64,7 +64,7 @@
     --ring: 155.9 100% 23.9%; /* #007A49 primaryColor */
     /* --heading: 180 100% 10%; #003333 deepGreen. Reserved, not in use.
        For strong page titles if a design calls for it. Headings use foreground for now. */
-    --radius: 0.5rem;
+    --radius: 0.75rem; /* lg 12px (Card, Dialog), md 10px (Button, Input), sm 8px */
   }
 
   /* Matches the class ThemeProvider puts on the layout wrapper, see
