@@ -1,0 +1,44 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Design system/Start here" />
+
+# Design system
+
+The webapp is moving from MUI to [shadcn/ui](https://ui.shadcn.com), one page at a time.
+This group shows the new system: the tokens, the components, and how far the move has come.
+Old screens do not change. They keep MUI and SCSS until their page is migrated.
+
+## Where things live
+
+- **Tokens:** `src/styles/globals.css`. Colors are named by role, such as `primary` or `muted-foreground`.
+- **Tailwind setup:** `tailwind.config.ts`. Type scale, breakpoints, z-index and radius.
+- **Brand colors:** `src/styles/brandPalette.ts`, as `brand-*` classes.
+- **Components:** `src/components/ui/`. A component is added when a page needs it.
+- **Short guide:** `DESIGN.md` in the repo root.
+
+## Rules for migrated code
+
+1. Use a role token first: `bg-primary`, `text-muted-foreground`, `bg-warning-soft`.
+2. Use `brand-*` only for color that is not a UI state: charts, illustrations, special badges.
+3. No `@mui` imports and no `themeProperties` in migrated folders.
+4. No Tailwind palette colors (`bg-red-500`) and no hex values in `className`.
+5. Never put white text on a status color. Use the `-soft` fill with the `-foreground` text.
+6. `text-xxs` (10px) is for short labels only, never for sentences.
+7. Use the new look from day one. Do not copy MUI's pills or floating labels.
+
+Rules 3 and 4 are checked by ESLint for every folder in the `MIGRATED` list in `eslint.config.mjs`.
+Add a page's folder to that list when the page is migrated.
+
+## Pages
+
+- [Colors](?path=/story/design-system-foundations-colors--colors): role, status and brand colors, with contrast.
+- [Type](?path=/story/design-system-foundations-type--type): the nine text sizes.
+- [Shape and layers](?path=/story/design-system-foundations-shape-and-layers--shape-and-layers): radius, spacing, shadows, breakpoints, z-index.
+- [Old vs new](?path=/story/design-system-old-vs-new--old-vs-new): MUI parts next to their shadcn match.
+- [Button](?path=/story/design-system-components-button--overview): variants, sizes, states, do and don't.
+- [Migration map](?path=/docs/design-system-migration-map--docs): every MUI part, and its shadcn match.
+
+## Dark mode
+
+Not live yet. `<html>` always has `data-theme="light"`.
+The dark values in `globals.css` are placeholders, to be reviewed screen by screen.
