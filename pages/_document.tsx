@@ -17,7 +17,9 @@ class MyDocument extends Document<{ locale: string }> {
 
   render() {
     return (
-      <Html lang={this.props.locale}>
+      // data-theme drives the shadcn/Tailwind tokens in src/styles/globals.css.
+      // Fixed to light until dark mode is introduced. Old SCSS/MUI styles do not read it.
+      <Html lang={this.props.locale} data-theme="light">
         <Head>
           <link
             rel="dns-prefetch"
