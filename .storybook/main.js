@@ -1,5 +1,22 @@
 module.exports = {
-  stories: ['../src/**/*.stories.@(js|jsx|ts|tsx)'],
+  stories: ['../src/**/*.mdx', '../src/**/*.stories.@(js|jsx|ts|tsx)'],
+  // The design system group comes first. Other stories keep their order.
+  // Storybook 11 reads the sort order here, not from parameters in preview.js.
+  storySorts: [
+    {
+      order: [
+        'Design system',
+        [
+          'Start here',
+          'Foundations',
+          'Old vs new',
+          'Components',
+          'Migration map',
+        ],
+        '*',
+      ],
+    },
+  ],
   addons: ['@storybook/addon-docs'],
 
   framework: {
