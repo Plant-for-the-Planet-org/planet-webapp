@@ -62,6 +62,23 @@
     --border: 0 0% 89.8%; /* #E5E5E5 neutral grey (ds has no border color) */
     --input: 0 0% 89.8%; /* #E5E5E5 */
     --ring: 155.9 100% 23.9%; /* #007A49 primaryColor */
+    /* Status. Three tokens each:
+       - base:        dots, icons, borders. Never carries text.
+       - -soft:       background fill for badges and banners.
+       - -foreground: text on the -soft fill. Never put white text on a status color. */
+    --success: 145.3 63.4% 41.8%; /* #27AE60 leafGreen */
+    --success-soft: 144 50% 96.1%; /* #F0FAF4 softGreen */
+    --success-foreground: 155.9 100% 23.9%; /* #007A49 primaryColor. 5.1:1 on soft. */
+    --warning: 40.8 87.9% 61%; /* #F3BB44 goldenYellow */
+    --warning-soft: 44.4 100% 94.7%; /* #FFF8E4 softYellow */
+    --warning-foreground: 0 0% 20%; /* #333333 coreText. 11.9:1 on soft. */
+    --danger: 0 78.7% 63.1%; /* #EB5757 fireRed */
+    --danger-soft: 0 100% 97.6%; /* #FFF3F3 softRed */
+    --danger-foreground: 0 70.1% 45.9%; /* #C72323 Deep Red. 5.2:1 on soft. */
+    --info: 214.4 84.1% 55.7%; /* #2F80ED oceanBlue */
+    --info-soft: 213.8 100% 96.9%; /* #EFF6FF softBlue */
+    --info-foreground: 213.3 79.7% 15.5%; /* #082447 deepBlue. 14.3:1 on soft. */
+
     /* --heading: 180 100% 10%; #003333 deepGreen. Reserved, not in use.
        For strong page titles if a design calls for it. Headings use foreground for now. */
     --radius: 0.75rem; /* lg 12px (Card, Dialog), md 10px (Button, Input), sm 8px */
