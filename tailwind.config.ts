@@ -20,6 +20,22 @@ const config: Config = {
     preflight: false,
   },
   theme: {
+    // Replaces Tailwind's default sizes with the webapp's scale
+    // (themeProperties.fontSizes and the color and type guide).
+    // Each size sets its own line height and weight; font-medium etc. still override the weight.
+    fontSize: {
+      // 10px: short labels and tags only (a badge, a count).
+      // Never for sentences or text people must read to act. Use text-xs (12px) or larger.
+      xxs: ['10px', { lineHeight: '14px', fontWeight: '400' }],
+      xs: ['12px', { lineHeight: '16px', fontWeight: '400' }],
+      sm: ['14px', { lineHeight: '20px', fontWeight: '400' }], // body text
+      base: ['16px', { lineHeight: '24px', fontWeight: '400' }],
+      lg: ['18px', { lineHeight: '26px', fontWeight: '400' }],
+      xl: ['22px', { lineHeight: '28px', fontWeight: '600' }],
+      '2xl': ['26px', { lineHeight: '32px', fontWeight: '600' }],
+      '3xl': ['36px', { lineHeight: '40px', fontWeight: '700' }],
+      '4xl': ['48px', { lineHeight: '52px', fontWeight: '700' }],
+    },
     container: {
       center: true,
       padding: '2rem',
