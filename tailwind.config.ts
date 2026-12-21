@@ -7,12 +7,13 @@ import type { Config } from 'tailwindcss';
  * - `preflight` is DISABLED so Tailwind's global reset does not restyle the
  *   existing MUI and SCSS UI. shadcn/ui components only need the CSS variables
  *   and a handful of base tokens, which we define in src/styles/globals.css.
- * - dark mode is keyed on `.theme-dark`, the class ThemeProvider already puts
- *   on the layout wrapper (src/theme/themeContext.tsx). Tailwind's default
- *   `.dark` selector never appears in this app.
+ * - dark mode is keyed on `[data-theme="dark"]` on <html>, not on the old
+ *   `.theme-dark` wrapper class, so portals (dialogs, popovers) follow it too.
+ *   Not live yet: pages/_document.tsx fixes data-theme to "light", and the
+ *   dark token values in globals.css are placeholders.
  */
 const config: Config = {
-  darkMode: ['class', '.theme-dark'],
+  darkMode: ['selector', '[data-theme="dark"]'],
   content: ['./pages/**/*.{ts,tsx}', './src/**/*.{ts,tsx}'],
   corePlugins: {
     preflight: false,
