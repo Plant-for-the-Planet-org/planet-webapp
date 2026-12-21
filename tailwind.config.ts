@@ -20,6 +20,22 @@ const config: Config = {
     preflight: false,
   },
   theme: {
+    // Replaces Tailwind's default sizes with the webapp's scale
+    // (themeProperties.fontSizes and the color and type guide).
+    // Each size sets its line height only. Weight stays a separate class (font-semibold, font-bold), so a responsive size like md:text-xl never changes the weight.
+    fontSize: {
+      // 10px: short labels and tags only (a badge, a count).
+      // Never for sentences or text people must read to act. Use text-xs (12px) or larger.
+      xxs: ['10px', { lineHeight: '14px' }],
+      xs: ['12px', { lineHeight: '16px' }],
+      sm: ['14px', { lineHeight: '20px' }], // body text
+      base: ['16px', { lineHeight: '24px' }],
+      lg: ['18px', { lineHeight: '26px' }],
+      xl: ['22px', { lineHeight: '28px' }],
+      '2xl': ['26px', { lineHeight: '32px' }],
+      '3xl': ['36px', { lineHeight: '40px' }],
+      '4xl': ['48px', { lineHeight: '52px' }],
+    },
     container: {
       center: true,
       padding: '2rem',
