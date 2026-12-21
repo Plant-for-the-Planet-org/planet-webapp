@@ -115,6 +115,13 @@ const config: Config = {
           foreground: 'hsl(var(--info-foreground))',
         },
       },
+      // Same order as MUI's z-index, so shadcn overlays and MUI overlays can be open together.
+      zIndex: {
+        modal: '1300',
+        popover: '1400',
+        toast: '1450',
+        tooltip: '1500',
+      },
       borderRadius: {
         lg: 'var(--radius)',
         md: 'calc(var(--radius) - 2px)',
