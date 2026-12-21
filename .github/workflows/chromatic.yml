@@ -8,6 +8,8 @@ on:
   push:
     branches:
       - develop
+      # Temporary: preview the UI foundation in Chromatic. Remove before merging.
+      - feature/ui-foundation
 # List of jobs
 jobs:
   chromatic-deployment:
