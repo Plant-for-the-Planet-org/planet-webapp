@@ -1,4 +1,5 @@
 import type { Config } from 'tailwindcss';
+import { brandPalette } from './src/styles/brandPalette';
 
 /**
  * Tailwind v3 configuration.
@@ -61,6 +62,8 @@ const config: Config = {
           DEFAULT: 'hsl(var(--card))',
           foreground: 'hsl(var(--card-foreground))',
         },
+        // Brand palette, for charts and illustrations. Roles first. See src/styles/brandPalette.ts.
+        brand: brandPalette,
         // Status: bg-success-soft text-success-foreground, with bg-success for the dot.
         success: {
           DEFAULT: 'hsl(var(--success))',
