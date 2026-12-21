@@ -3,24 +3,19 @@
  *
  * Imported once from pages/_app.tsx. Preflight is disabled in
  * tailwind.config.ts, so this file intentionally does NOT restyle <body>
- * or global typography — existing MUI/SCSS pages must stay untouched.
- * Only the shadcn design tokens live here; components opt in via utilities
- * such as `bg-background` and `text-foreground`.
+ * or global typography. Existing MUI/SCSS pages must stay untouched.
+ * Components opt in via utilities such as `bg-background` and `text-foreground`.
  *
- * The token values are Plant-for-the-Planet's color CI, sourced from
- * src/theme/themeProperties.ts (designSystem palette). HSL channel format
- * is required by the `hsl(var(--token))` setup in tailwind.config.ts.
+ * This file is the source of the new design tokens. Each token is named by
+ * its role (what it is for), not by its color.
  *
- * Values mirror the webapp's own CSS custom properties (--ds-primary-color etc.)
- * so shadcn components match the existing app, not the broader PftP CI.
+ * Values come from the "ds" palette in src/theme/themeProperties.ts. Both
+ * places hold the same hex until the old system is removed; a unit test
+ * (src/styles/__tests__/tokens.test.ts) keeps them in sync. Every value is
+ * written as HSL channels (needed by `hsl(var(--token))` in
+ * tailwind.config.ts) with its hex in a comment.
  *
- * Reference (hex -> token):
- *   #007A49 --ds-primary-color (MUI primary, .primaryButton) -> --primary / --ring / green text on light
- *   #F0FAF4 soft green                          -> --accent / --secondary
- *   #F0F6F5 background base                     -> --muted
- *   #333333 core text                           -> --foreground
- *   #828282 soft text                           -> --muted-foreground
- *   #EB5757 fire red                            -> --destructive
+ * Theme: <html data-theme="light"> is set in pages/_document.tsx.
  */
 @tailwind base;
 @tailwind components;
@@ -46,26 +41,29 @@
     border-color: hsl(var(--border));
   }
 
-  :root {
-    --background: 0 0% 100%; /* #FFFFFF */
-    --foreground: 0 0% 20%; /* #333333 coreText */
-    --card: 0 0% 100%;
-    --card-foreground: 0 0% 20%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 20%;
-    --primary: 156 100% 24%; /* #007A49 --ds-primary-color, same green as MUI buttons */
-    --primary-foreground: 0 0% 100%; /* white */
-    --secondary: 145 50% 96%; /* #F0FAF4 softGreen */
-    --secondary-foreground: 156 100% 24%; /* #007A49 dark green text */
-    --muted: 170 25% 95%; /* #F0F6F5 backgroundBase */
-    --muted-foreground: 0 0% 51%; /* #828282 softText2 */
-    --accent: 145 50% 96%; /* #F0FAF4 softGreen */
-    --accent-foreground: 156 100% 24%; /* #007A49 dark green text */
-    --destructive: 0 79% 63%; /* #EB5757 fireRed */
-    --destructive-foreground: 0 0% 100%;
-    --border: 0 0% 89.8%; /* neutral light grey */
-    --input: 0 0% 89.8%;
-    --ring: 156 100% 24%; /* #007A49 */
+  :root,
+  [data-theme='light'] {
+    --background: 0 0% 100%; /* #FFFFFF white */
+    --foreground: 0 0% 20%; /* #333333 coreText. Body text and headings. */
+    --card: 0 0% 100%; /* #FFFFFF white */
+    --card-foreground: 0 0% 20%; /* #333333 coreText */
+    --popover: 0 0% 100%; /* #FFFFFF white */
+    --popover-foreground: 0 0% 20%; /* #333333 coreText */
+    --primary: 155.9 100% 23.9%; /* #007A49 primaryColor (Planet Green). 5.4:1 with white. */
+    --primary-foreground: 0 0% 100%; /* #FFFFFF white */
+    --secondary: 144 50% 96.1%; /* #F0FAF4 softGreen */
+    --secondary-foreground: 155.9 100% 23.9%; /* #007A49 primaryColor. 5.1:1 on softGreen. */
+    --muted: 170 25% 95.3%; /* #F0F6F5 backgroundBase */
+    --muted-foreground: 0 0% 31%; /* #4F4F4F softText. Secondary text, 7.5:1 on muted. Was #828282, which failed contrast. */
+    --accent: 144 50% 96.1%; /* #F0FAF4 softGreen */
+    --accent-foreground: 155.9 100% 23.9%; /* #007A49 primaryColor */
+    --destructive: 0 70.1% 45.9%; /* #C72323 Deep Red (new, not in ds). 5.7:1 with white. Fire Red fails at 3.5:1. */
+    --destructive-foreground: 0 0% 100%; /* #FFFFFF white */
+    --border: 0 0% 89.8%; /* #E5E5E5 neutral grey (ds has no border color) */
+    --input: 0 0% 89.8%; /* #E5E5E5 */
+    --ring: 155.9 100% 23.9%; /* #007A49 primaryColor */
+    /* --heading: 180 100% 10%; #003333 deepGreen. Reserved, not in use.
+       For strong page titles if a design calls for it. Headings use foreground for now. */
     --radius: 0.5rem;
   }
 
