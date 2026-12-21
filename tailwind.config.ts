@@ -20,6 +20,14 @@ const config: Config = {
     preflight: false,
   },
   theme: {
+    // Same widths as the SCSS mixins in src/theme/_theme.scss: smTabletView, mdTabletView, lgLaptopView, xlDesktopView.
+    // Replaces Tailwind's defaults, so there is no 2xl breakpoint.
+    screens: {
+      sm: '481px',
+      md: '768px',
+      lg: '980px',
+      xl: '1200px',
+    },
     // Replaces Tailwind's default sizes with the webapp's scale
     // (themeProperties.fontSizes and the color and type guide).
     // Each size sets its own line height and weight; font-medium etc. still override the weight.
