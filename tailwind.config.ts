@@ -44,6 +44,11 @@ const config: Config = {
       },
     },
     extend: {
+      fontFamily: {
+        // The tenant's font, set by getGlobalStyles() in src/theme/theme.ts.
+        // Defaults to the system font stack when a tenant has no font.
+        sans: ['var(--primary-font-family)', 'system-ui', 'sans-serif'],
+      },
       colors: {
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',
