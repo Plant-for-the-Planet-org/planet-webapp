@@ -27,7 +27,7 @@ Role tokens, each as a surface with the text color meant for it:
 - `destructive` / `destructive-foreground`: the final step that deletes (Deep Red).
 - `border`, `input`, `ring`: borders, input borders, focus ring.
 
-Status tokens, each with three parts: the base color for dots and icons, `-soft` for the fill, `-foreground` for the text on that fill.
+Status tokens, each with three parts: the base color for dots and icons next to a label, `-soft` for the fill, `-foreground` for the text on that fill.
 
 - `success`, `warning`, `danger`, `info`.
 
@@ -41,9 +41,10 @@ Example: `bg-warning-soft text-warning-foreground`, with `bg-warning` for the do
 4. No Tailwind palette colors (`bg-red-500`) and no hex values in `className`.
 5. Use the named z-index layers (`z-modal`, `z-popover`, `z-toast`, `z-tooltip`), never `z-50` or `z-[...]`. shadcn's CLI adds `z-50`, so change it when you add a component.
 6. Never put white text on a status color.
-7. `text-xxs` (10px) is for short labels only, never for sentences.
-8. Sizes do not set weight. Titles add it: `font-semibold` with `text-xl` and `text-2xl`, `font-bold` with `text-3xl` and `text-4xl`.
-9. Use the new look from day one. Do not copy MUI's pills or floating labels.
+7. A status color never carries meaning alone. Put a text label next to the dot or icon. An icon with no label needs its own shape (check, triangle, cross) and an `aria-label`, drawn in the `-foreground` color: the base `success` and `warning` colors are under 3:1 on white.
+8. `text-xxs` (10px) is for short labels only, never for sentences.
+9. Sizes do not set weight. Titles add it: `font-semibold` with `text-xl` and `text-2xl`, `font-bold` with `text-3xl` and `text-4xl`.
+10. Use the new look from day one. Do not copy MUI's pills or floating labels.
 
 ESLint checks rules 3, 4 and 5 for every folder in the `MIGRATED` list in `eslint.config.mjs`.
 When a page is migrated, add its folder to that list.
