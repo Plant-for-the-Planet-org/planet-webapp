@@ -39,12 +39,13 @@ Example: `bg-warning-soft text-warning-foreground`, with `bg-warning` for the do
 2. Use `brand-*` only for color that is not a UI state: charts, illustrations, special badges.
 3. No `@mui` imports and no `themeProperties` in migrated folders.
 4. No Tailwind palette colors (`bg-red-500`) and no hex values in `className`.
-5. Never put white text on a status color.
-6. `text-xxs` (10px) is for short labels only, never for sentences.
-7. Sizes do not set weight. Titles add it: `font-semibold` with `text-xl` and `text-2xl`, `font-bold` with `text-3xl` and `text-4xl`.
-8. Use the new look from day one. Do not copy MUI's pills or floating labels.
+5. Use the named z-index layers (`z-modal`, `z-popover`, `z-toast`, `z-tooltip`), never `z-50` or `z-[...]`. shadcn's CLI adds `z-50`, so change it when you add a component.
+6. Never put white text on a status color.
+7. `text-xxs` (10px) is for short labels only, never for sentences.
+8. Sizes do not set weight. Titles add it: `font-semibold` with `text-xl` and `text-2xl`, `font-bold` with `text-3xl` and `text-4xl`.
+9. Use the new look from day one. Do not copy MUI's pills or floating labels.
 
-ESLint checks rules 3 and 4 for every folder in the `MIGRATED` list in `eslint.config.mjs`.
+ESLint checks rules 3, 4 and 5 for every folder in the `MIGRATED` list in `eslint.config.mjs`.
 When a page is migrated, add its folder to that list.
 
 ## Dark mode

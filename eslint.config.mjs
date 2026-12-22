@@ -18,14 +18,19 @@ const RAW_COLOR_MESSAGE =
 const RAW_COLOR =
   '/\\b(bg|text|border|ring|fill|stroke|from|via|to|outline|divide|placeholder)-(slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\\d{2,3}\\b|#[0-9a-fA-F]{3,8}\\b/';
 
+// A number z-index (z-50, -z-10) or an arbitrary one (z-[999]). shadcn's CLI adds z-50, which sits under MUI's app bar (1100) and modals (1300).
+const RAW_Z = '/(^|\\s|:)-?z-(\\d|\\[)/';
+const RAW_Z_MESSAGE =
+  'Use a named layer that fits with MUI: z-modal, z-popover, z-toast or z-tooltip.';
+
 // Strings in className="..." or className={`...`}, and in cn(...) or cva(...) calls.
 // A cn(...) inside className is left to the cn selectors, so it is reported once.
 const CN_CALL = 'CallExpression[callee.name=/^(cn|cva)$/]';
-const RAW_COLOR_SELECTORS = [
-  `JSXAttribute[name.name='className'] Literal[value=${RAW_COLOR}]:not(${CN_CALL} *)`,
-  `JSXAttribute[name.name='className'] TemplateElement[value.raw=${RAW_COLOR}]:not(${CN_CALL} *)`,
-  `${CN_CALL} Literal[value=${RAW_COLOR}]`,
-  `${CN_CALL} TemplateElement[value.raw=${RAW_COLOR}]`,
+const classSelectors = (regex) => [
+  `JSXAttribute[name.name='className'] Literal[value=${regex}]:not(${CN_CALL} *)`,
+  `JSXAttribute[name.name='className'] TemplateElement[value.raw=${regex}]:not(${CN_CALL} *)`,
+  `${CN_CALL} Literal[value=${regex}]`,
+  `${CN_CALL} TemplateElement[value.raw=${regex}]`,
 ];
 
 export default [
@@ -141,9 +146,13 @@ export default [
       ],
       'no-restricted-syntax': [
         'error',
-        ...RAW_COLOR_SELECTORS.map((selector) => ({
+        ...classSelectors(RAW_COLOR).map((selector) => ({
           selector,
           message: RAW_COLOR_MESSAGE,
+        })),
+        ...classSelectors(RAW_Z).map((selector) => ({
+          selector,
+          message: RAW_Z_MESSAGE,
         })),
       ],
     },
