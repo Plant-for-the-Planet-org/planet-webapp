@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
+import { contrastRatio } from '@/components/ui/stories/foundations/tokenColors';
 import themeProperties from '@/theme/themeProperties';
 import { brandPalette } from '../brandPalette';
 
@@ -98,5 +99,43 @@ describe('brandPalette', () => {
     const dsName = BRAND_TO_DS[key] ?? kebabToCamel(key);
     expect(dsColors[dsName], `no ds color named ${dsName}`).toBeDefined();
     expect(dsColors[dsName].toUpperCase()).toBe(value.toUpperCase());
+  });
+});
+
+// [text or icon token, the surface it sits on]. Text needs 4.5:1, icons and the focus ring 3:1 (WCAG 1.4.3, 1.4.11).
+const TEXT_PAIRS: [string, string][] = [
+  ['foreground', 'background'],
+  ['card-foreground', 'card'],
+  ['popover-foreground', 'popover'],
+  ['primary-foreground', 'primary'],
+  ['secondary-foreground', 'secondary'],
+  ['muted-foreground', 'muted'],
+  ['muted-foreground', 'background'],
+  ['accent-foreground', 'accent'],
+  ['destructive-foreground', 'destructive'],
+  ['success-foreground', 'success-soft'],
+  ['warning-foreground', 'warning-soft'],
+  ['danger-foreground', 'danger-soft'],
+  ['info-foreground', 'info-soft'],
+];
+
+// The -foreground colors are the safe color for an icon with no label (DESIGN.md rule 7).
+const GRAPHIC_PAIRS: [string, string][] = [
+  ['ring', 'background'],
+  ['success-foreground', 'background'],
+  ['warning-foreground', 'background'],
+  ['danger-foreground', 'background'],
+  ['info-foreground', 'background'],
+];
+
+const hexOf = (name: string) => tokens.find((t) => t.name === name)?.hex;
+
+describe('globals.css contrast', () => {
+  it.each(TEXT_PAIRS)('--%s on --%s is at least 4.5:1', (fg, bg) => {
+    expect(contrastRatio(hexOf(fg), hexOf(bg))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it.each(GRAPHIC_PAIRS)('--%s on --%s is at least 3:1', (fg, bg) => {
+    expect(contrastRatio(hexOf(fg), hexOf(bg))).toBeGreaterThanOrEqual(3);
   });
 });
