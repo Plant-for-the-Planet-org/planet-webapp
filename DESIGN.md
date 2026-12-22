@@ -41,7 +41,8 @@ Example: `bg-warning-soft text-warning-foreground`, with `bg-warning` for the do
 4. No Tailwind palette colors (`bg-red-500`) and no hex values in `className`.
 5. Never put white text on a status color.
 6. `text-xxs` (10px) is for short labels only, never for sentences.
-7. Use the new look from day one. Do not copy MUI's pills or floating labels.
+7. Sizes do not set weight. Titles add it: `font-semibold` with `text-xl` and `text-2xl`, `font-bold` with `text-3xl` and `text-4xl`.
+8. Use the new look from day one. Do not copy MUI's pills or floating labels.
 
 ESLint checks rules 3 and 4 for every folder in the `MIGRATED` list in `eslint.config.mjs`.
 When a page is migrated, add its folder to that list.

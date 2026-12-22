@@ -30,19 +30,19 @@ const config: Config = {
     },
     // Replaces Tailwind's default sizes with the webapp's scale
     // (themeProperties.fontSizes and the color and type guide).
-    // Each size sets its own line height and weight; font-medium etc. still override the weight.
+    // Each size sets its line height only. Weight stays a separate class (font-semibold, font-bold), so a responsive size like md:text-xl never changes the weight.
     fontSize: {
       // 10px: short labels and tags only (a badge, a count).
       // Never for sentences or text people must read to act. Use text-xs (12px) or larger.
-      xxs: ['10px', { lineHeight: '14px', fontWeight: '400' }],
-      xs: ['12px', { lineHeight: '16px', fontWeight: '400' }],
-      sm: ['14px', { lineHeight: '20px', fontWeight: '400' }], // body text
-      base: ['16px', { lineHeight: '24px', fontWeight: '400' }],
-      lg: ['18px', { lineHeight: '26px', fontWeight: '400' }],
-      xl: ['22px', { lineHeight: '28px', fontWeight: '600' }],
-      '2xl': ['26px', { lineHeight: '32px', fontWeight: '600' }],
-      '3xl': ['36px', { lineHeight: '40px', fontWeight: '700' }],
-      '4xl': ['48px', { lineHeight: '52px', fontWeight: '700' }],
+      xxs: ['10px', { lineHeight: '14px' }],
+      xs: ['12px', { lineHeight: '16px' }],
+      sm: ['14px', { lineHeight: '20px' }], // body text
+      base: ['16px', { lineHeight: '24px' }],
+      lg: ['18px', { lineHeight: '26px' }],
+      xl: ['22px', { lineHeight: '28px' }],
+      '2xl': ['26px', { lineHeight: '32px' }],
+      '3xl': ['36px', { lineHeight: '40px' }],
+      '4xl': ['48px', { lineHeight: '52px' }],
     },
     container: {
       center: true,

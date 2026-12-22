@@ -13,7 +13,7 @@ export const DocPage = ({
 }) => (
   <div className="flex max-w-5xl flex-col gap-10 bg-background p-8 font-sans text-sm text-foreground">
     <header className="flex flex-col gap-2">
-      <h1 className="m-0 text-3xl">{title}</h1>
+      <h1 className="m-0 text-3xl font-bold">{title}</h1>
       <p className="m-0 max-w-2xl text-muted-foreground">{intro}</p>
     </header>
     {children}
@@ -31,7 +31,7 @@ export const DocSection = ({
 }) => (
   <section className="flex flex-col gap-4">
     <div className="flex flex-col gap-1">
-      <h2 className="m-0 text-xl">{title}</h2>
+      <h2 className="m-0 text-xl font-semibold">{title}</h2>
       {intro && <p className="m-0 max-w-2xl text-muted-foreground">{intro}</p>}
     </div>
     {children}
