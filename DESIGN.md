@@ -13,6 +13,11 @@ Storybook has the full guide, with live examples: open the **Design system** gro
 
 The same hex values also live in `src/theme/themeProperties.ts` for the old screens.
 `src/styles/__tests__/tokens.test.ts` keeps the two in sync until the old system is removed.
+The tokens follow `themeProperties.designSystem.colors` (the ds palette), not the top-level `primaryColor` (#68B030) or the brand styleguide.
+
+Old SCSS reads the same ds colors as `$ds*` variables, for example `$dsPrimaryColor` (`var(--ds-primary-color)`).
+To find the new class for an old color, search `globals.css` for its ds name: `$dsPrimaryColor` is `primaryColor`, which is `--primary`.
+A ds color with no role is a `brand-*` class: `$dsForestGreen` is `brand-forest-green`.
 
 ## Tokens
 

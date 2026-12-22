@@ -5,6 +5,7 @@
  * tailwind.config.ts, so this file intentionally does NOT restyle <body>
  * or global typography. Existing MUI/SCSS pages must stay untouched.
  * Components opt in via utilities such as `bg-background` and `text-foreground`.
+ * Only the new design's tokens and the base rules that preflight would otherwise give (border, divide) live here. Component styles go in the component, as Tailwind classes. The old design's values stay in src/theme/themeProperties.ts and SCSS.
  *
  * This file is the source of the new design tokens. Each token is named by
  * its role (what it is for), not by its color.
@@ -14,6 +15,7 @@
  * (src/styles/__tests__/tokens.test.ts) keeps them in sync. Every value is
  * written as HSL channels (needed by `hsl(var(--token))` in
  * tailwind.config.ts) with its hex in a comment.
+ * The ds palette is themeProperties.designSystem.colors, the same colors old SCSS reads as $ds* variables. It is not the top-level primaryColor (#68B030) or the brand styleguide.
  *
  * Theme: <html data-theme="light"> is set in pages/_document.tsx.
  */
