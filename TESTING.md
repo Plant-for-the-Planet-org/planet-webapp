@@ -151,7 +151,8 @@ TreeMapper allows only 10 interventions requests a minute per IP, and the tests 
 - Do not add `page.route` to the setup. Playwright would then answer the CORS preflight itself, and a CORS error on the real site would go unnoticed.
 - When TreeMapper answers 429, the setup asks again every 15 s for up to 2 minutes. TreeMapper does not say how long to wait.
 - Setup retries and CI shards each make their own real requests.
-- `--no-deps` skips the setup, so the intervention tests fail with a message saying the file is missing. In UI mode, run `interventions-setup` first.
+- `--no-deps` skips the setup, so the intervention tests fail with a message saying the file is missing.
+- In UI mode, run `interventions-setup` first. UI mode keeps the saved file between runs, so run the setup again when you need fresh data.
 - Interventions come from TreeMapper, not the Planet API, so the build needs `TREEMAPPER_URL`. `.env.development` sets it for local development. Without it, the page skips the fetch, and the setup fails after 30 s with a message saying so.
 
 ### In CI

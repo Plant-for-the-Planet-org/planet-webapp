@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
-// Playwright empties `test-results` when a run starts, so a run can never read a file left by an earlier one. Git ignores the folder.
+// Playwright empties `test-results` when a command-line run starts, so such a run never reads a file left by an earlier one. UI mode keeps the folder between runs, so tests there reuse the file until the setup runs again. Git ignores the folder.
 const SAVED_DIR = path.join(__dirname, '../../../test-results/interventions');
 
 // TreeMapper's host differs between environments, so match on the path only.
