@@ -79,7 +79,10 @@ test('TreeMapper returns the interventions of the test project', async ({
 
   const giveUpAt = Date.now() + RATE_LIMIT_MAX_WAIT;
   let captured = await loadInterventions(page);
-  while (captured.status === 429 && Date.now() < giveUpAt) {
+  while (
+    captured.status === 429 &&
+    Date.now() + RATE_LIMIT_RETRY_DELAY < giveUpAt
+  ) {
     await page.waitForTimeout(RATE_LIMIT_RETRY_DELAY);
     captured = await loadInterventions(page);
   }
