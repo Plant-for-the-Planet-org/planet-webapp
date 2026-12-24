@@ -21,6 +21,7 @@ import ThemeProvider from '../src/theme/themeContext';
 import { useRouter } from 'next/router';
 import { browserNotCompatible } from '../src/utils/browserCheck';
 import BrowserNotSupported from '../src/features/common/ErrorComponents/BrowserNotSupported';
+import RequireBrowserStorage from '../src/features/common/ErrorComponents/RequireBrowserStorage';
 import dynamic from 'next/dynamic';
 import { ThemeProvider as MuiThemeProvider } from '@mui/material';
 import materialTheme from '../src/theme/themeStyles';
@@ -139,25 +140,27 @@ const PlanetWeb = ({
   return (
     <NextIntlClientProvider locale={locale} messages={pageProps.messages}>
       <CacheProvider value={emotionCache}>
-        <Auth0Provider
-          domain={domain}
-          clientId={clientId}
-          redirectUri={
-            typeof window !== 'undefined' ? window.location.origin : ''
-          }
-          audience={'urn:plant-for-the-planet'}
-          cacheLocation={'localstorage'}
-          onRedirectCallback={onRedirectCallback}
-          useRefreshTokens={true}
-        >
-          <StoreInitializer isMobile={isMobile} tenantConfig={tenantConfig} />
-          <ThemeProvider>
-            <MuiThemeProvider theme={materialTheme}>
-              <CssBaseline />
-              <Layout>{pageContent}</Layout>
-            </MuiThemeProvider>
-          </ThemeProvider>
-        </Auth0Provider>
+        <RequireBrowserStorage>
+          <Auth0Provider
+            domain={domain}
+            clientId={clientId}
+            redirectUri={
+              typeof window !== 'undefined' ? window.location.origin : ''
+            }
+            audience={'urn:plant-for-the-planet'}
+            cacheLocation={'localstorage'}
+            onRedirectCallback={onRedirectCallback}
+            useRefreshTokens={true}
+          >
+            <StoreInitializer isMobile={isMobile} tenantConfig={tenantConfig} />
+            <ThemeProvider>
+              <MuiThemeProvider theme={materialTheme}>
+                <CssBaseline />
+                <Layout>{pageContent}</Layout>
+              </MuiThemeProvider>
+            </ThemeProvider>
+          </Auth0Provider>
+        </RequireBrowserStorage>
       </CacheProvider>
     </NextIntlClientProvider>
   );
