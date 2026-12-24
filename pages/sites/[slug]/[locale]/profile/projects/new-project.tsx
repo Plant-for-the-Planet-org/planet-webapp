@@ -31,7 +31,7 @@ import { defaultTenant } from '../../../../../../tenant.config';
 
 export default function AddProjectType(): ReactElement {
   const t = useTranslations('ManageProjects');
-  const { loginWithRedirect } = useAuthSession();
+  const { redirectToAuth0Login } = useAuthSession();
   // local state
   const [accessDenied, setAccessDenied] = useState<boolean>(false);
   //store: state
@@ -50,11 +50,7 @@ export default function AddProjectType(): ReactElement {
         '/profile/projects/add-project/restoration-project'
       );
 
-      loginWithRedirect({
-        redirectUri: `${window.location.origin}/login`,
-        // Legacy compatibility read, kept until Auth0 redirects are migrated off localStorage.language (see issue #3234).
-        ui_locales: localStorage.getItem('language') || 'en',
-      });
+      redirectToAuth0Login();
       return;
     }
 
@@ -62,7 +58,7 @@ export default function AddProjectType(): ReactElement {
     if (!userProfile) return;
 
     setAccessDenied(userProfile.type !== 'tpo');
-  }, [isAuthResolved, token, userProfile, loginWithRedirect]);
+  }, [isAuthResolved, token, userProfile, redirectToAuth0Login]);
 
   // User is not TPO
   if (isInitialized && accessDenied) {
