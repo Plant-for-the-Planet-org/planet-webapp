@@ -11,12 +11,12 @@ import {
   saveInterventions,
 } from '../support/projectDetails/savedInterventions';
 
-type Captured = { url: string; status: number; body: string };
+type CapturedResponse = { url: string; status: number; body: string };
 
 declare global {
   interface Window {
     /** The page's own interventions request, kept for this setup. */
-    __interventionsRequest?: Promise<Captured>;
+    __interventionsRequest?: Promise<CapturedResponse>;
   }
 }
 
@@ -24,10 +24,13 @@ declare global {
 const RATE_LIMIT_RETRY_DELAY = 15_000;
 const RATE_LIMIT_MAX_WAIT = 120_000;
 
+// The response is about 25 MB, so a slow download gets more time than other waits.
+const RESPONSE_TIMEOUT = 60_000;
+
 /**
  * Keeps a copy of the interventions response inside the page.
  * Do not use `page.route` here. Playwright then answers the CORS preflight itself, so a CORS error that breaks the real site would go unnoticed.
- * `response.body()` does not work either, because Chrome drops a body this large before it can be read.
+ * `response.body()` does not work either, because Chrome can drop a body this large before it is read.
  */
 const keepInterventionsResponse = (page: Page) =>
   page.addInitScript((urlPattern) => {
@@ -48,7 +51,7 @@ const keepInterventionsResponse = (page: Page) =>
     };
   }, INTERVENTIONS_URL.source);
 
-const loadInterventions = async (page: Page): Promise<Captured> => {
+const loadInterventions = async (page: Page): Promise<CapturedResponse> => {
   await page.goto(projectPath());
   try {
     await page.waitForFunction(
@@ -61,9 +64,17 @@ const loadInterventions = async (page: Page): Promise<Captured> => {
       'The page never requested interventions. Check that the project loads and that TREEMAPPER_URL is set for this environment.'
     );
   }
+  let captured: CapturedResponse | null;
   try {
-    return await page.evaluate(
-      () => window.__interventionsRequest as Promise<Captured>
+    captured = await page.evaluate(
+      (timeout) =>
+        Promise.race([
+          window.__interventionsRequest as Promise<CapturedResponse>,
+          new Promise<null>((resolve) =>
+            setTimeout(() => resolve(null), timeout)
+          ),
+        ]),
+      RESPONSE_TIMEOUT
     );
   } catch (error) {
     throw new Error(
@@ -71,6 +82,12 @@ const loadInterventions = async (page: Page): Promise<Captured> => {
       { cause: error }
     );
   }
+  if (!captured) {
+    throw new Error(
+      `TreeMapper did not finish answering within ${RESPONSE_TIMEOUT / 1000} s.`
+    );
+  }
+  return captured;
 };
 
 // The only test that calls TreeMapper, so it also checks the real response. The intervention tests reuse what it saves.
@@ -92,10 +109,10 @@ test('TreeMapper returns the interventions of the test project', async ({
   const { url, status, body } = captured;
   expect(status, `status of ${url}`).toBe(200);
 
-  const response: InterventionsResponse = JSON.parse(body);
+  const envelope: InterventionsResponse = JSON.parse(body);
   // An unknown project also answers HTTP 200, and only the status in the body says 404.
-  expect(response.statusCode, 'status in the response body').toBe(200);
-  const interventions = response.data ?? [];
+  expect(envelope.statusCode, 'status in the response body').toBe(200);
+  const interventions = envelope.data ?? [];
   expect(interventions.length, 'number of interventions').toBeGreaterThan(0);
 
   const incomplete = interventions.filter(
