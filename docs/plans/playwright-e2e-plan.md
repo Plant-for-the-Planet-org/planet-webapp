@@ -98,7 +98,7 @@ Later, only if needed: PlanetCash, bulk codes, payouts, donation receipts, and r
 
 - Requests from the browser to the API (project list, profile) can be watched, waited for, or faked with `page.route()`.
 - Requests from the Next.js server to the API (the tenant lookup in middleware, `getStaticProps`) happen on the server. Playwright cannot see or fake them.
-- Recommendation: use the real staging API for smoke tests, since testing the real setup is the point. Use `page.route()` later only for cases that are hard to create for real, like "the API returns 500 and the user sees an error".
+- Recommendation: use the real staging API for smoke tests, since testing the real setup is the point. Use `page.route()` later only for cases that are hard to create for real, like "the API returns 500 and the user sees an error". Interventions are the exception, because of TreeMapper's rate limit: one setup test calls the real API, and the other tests reuse its response or get one fake intervention.
 
 ### Test data
 
@@ -156,7 +156,7 @@ Checked against [playwright.config.ts](../../playwright.config.ts) on 2026-10-12
 | `reporter` | `list` + `html` locally, `github` + `html` in CI | `html` never opens on its own (`open: 'never'`). |
 | `locale` | `en-US` | Fixes the `Accept-Language` header, so the middleware sends `/` to `/en`. |
 | `channel` | `PLAYWRIGHT_CHANNEL`, or Playwright's Chromium when unset | Lets a Windows machine use the signed Edge. See [Windows: Smart App Control](#windows-smart-app-control). |
-| `projects` | One, `chromium`, with `devices['Desktop Chrome']` | Desktop size, 1280 x 720. |
+| `projects` | Three, all with `devices['Desktop Chrome']`: `interventions-setup`, `chromium` and `chromium-interventions` | Desktop size, 1280 x 720. The split keeps the tests under TreeMapper's rate limit. See [TESTING.md](../../TESTING.md#project-data-and-treemapper). |
 | `webServer` | Local only: `npm run dev`, reusing a server already on port 3000, 180 s to start | Against a deployed URL there is no server to start. |
 
 Where to find a failed test's recording: `test-results/<test name>/trace.zip`, or open the HTML report with `npx playwright show-report`, which lists each failure with its trace.

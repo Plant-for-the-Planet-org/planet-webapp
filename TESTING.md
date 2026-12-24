@@ -137,9 +137,22 @@ Project markers, sites and interventions are drawn on a WebGL canvas, so they ar
 
 #### Project data and TreeMapper
 
-- `openProject` in [e2e/support/projectDetails/data.ts](e2e/support/projectDetails/data.ts) opens a project page and returns its sites and interventions as the page fetched them. Staging data changes, so take ids and names from here. Do not hard-code them.
-- Interventions come from TreeMapper, not the Planet API, so the build needs `TREEMAPPER_URL`. `.env.development` sets it for local development. Without it, the page skips the fetch, and `interventions()` fails after 30 s with a message saying so.
-- `interventions()` waits for TreeMapper only when a test calls it. Site tests do not call it, so they still pass when TreeMapper is slow or down.
+TreeMapper allows only 10 interventions requests a minute per IP, and the tests load the project page more often than that. So a full run asks TreeMapper once, and Playwright answers every other interventions request itself.
+
+| Playwright project | Tests | Interventions |
+|---|---|---|
+| `interventions-setup` | [e2e/setup/interventions.setup.ts](e2e/setup/interventions.setup.ts) | One real request. Checks the response and saves it in `test-results/interventions/`. |
+| `chromium-interventions` | `intervention-*.spec.ts` | The saved response. Runs after the setup, and is skipped if the setup fails. |
+| `chromium` | Everything else | One fake intervention on project pages. Does not need TreeMapper. |
+
+- Staging data changes, so take ids and names from the two helpers in [e2e/support/projectDetails/data.ts](e2e/support/projectDetails/data.ts). Do not hard-code them.
+- `openProject` opens a project page with one fake intervention and returns its sites. With an empty list, the app would switch to the satellite map.
+- `openProjectWithInterventions` also returns the saved interventions. Use it only in files named `intervention-*.spec.ts`, because only those wait for the setup.
+- Do not add `page.route` to the setup. Playwright would then answer the CORS preflight itself, and a CORS error on the real site would go unnoticed.
+- When TreeMapper answers 429, the setup asks again every 15 s for up to 2 minutes. TreeMapper does not say how long to wait.
+- Setup retries and CI shards each make their own real requests.
+- `--no-deps` skips the setup, so the intervention tests fail with a message saying the file is missing. In UI mode, run `interventions-setup` first.
+- Interventions come from TreeMapper, not the Planet API, so the build needs `TREEMAPPER_URL`. `.env.development` sets it for local development. Without it, the page skips the fetch, and the setup fails after 30 s with a message saying so.
 
 ### In CI
 
