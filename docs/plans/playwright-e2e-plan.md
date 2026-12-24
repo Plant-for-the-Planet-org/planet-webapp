@@ -143,7 +143,7 @@ Later, only if needed: PlanetCash, bulk codes, payouts, donation receipts, and r
 
 ### Current config
 
-Checked against [playwright.config.ts](../../playwright.config.ts) on 2026-10-12. "Local" means `PLAYWRIGHT_BASE_URL` is unset, so the tests run against the local dev server.
+Checked against [playwright.config.ts](../../playwright.config.ts) on 2026-12-24. "Local" means `PLAYWRIGHT_BASE_URL` is unset, so the tests run against the local dev server.
 
 | Setting | Value | Why |
 |---|---|---|
