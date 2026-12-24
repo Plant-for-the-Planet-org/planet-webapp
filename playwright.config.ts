@@ -10,6 +10,9 @@ if (process.env.PLAYWRIGHT_BASE_URL === '') {
 const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? 'http://localhost:3000';
 const usesLocalDevServer = process.env.PLAYWRIGHT_BASE_URL === undefined;
 
+const desktopChrome = { ...devices['Desktop Chrome'] };
+const interventionSpecs = '**/intervention-*.spec.ts';
+
 export default defineConfig({
   testDir: './e2e',
   forbidOnly: !!process.env.CI,
@@ -30,7 +33,26 @@ export default defineConfig({
     // Lets one machine use an installed, signed browser such as `msedge`, for example where Windows Smart App Control blocks Playwright's own Chromium. Unset, tests use Playwright's Chromium.
     channel: process.env.PLAYWRIGHT_CHANNEL,
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  // TreeMapper allows only 10 interventions requests a minute per IP, fewer than the tests' page loads. So one setup test fetches them for real, and the intervention tests reuse its copy.
+  projects: [
+    {
+      name: 'interventions-setup',
+      testMatch: '**/interventions.setup.ts',
+      use: desktopChrome,
+    },
+    {
+      // Does not depend on the setup, so these tests still run when TreeMapper is down.
+      name: 'chromium',
+      testIgnore: interventionSpecs,
+      use: desktopChrome,
+    },
+    {
+      name: 'chromium-interventions',
+      testMatch: interventionSpecs,
+      dependencies: ['interventions-setup'],
+      use: desktopChrome,
+    },
+  ],
   webServer: usesLocalDevServer
     ? {
         command: 'npm run dev',
