@@ -1,7 +1,10 @@
 import type { Page } from '@playwright/test';
 
 import { test, expect } from '../../support/fixtures';
-import { openProject, projectPath } from '../../support/projectDetails/data';
+import {
+  openProjectWithInterventions,
+  projectPath,
+} from '../../support/projectDetails/data';
 import { projectDetailsText } from '../../support/i18n';
 import {
   aboutProjectHeading,
@@ -17,13 +20,13 @@ import {
 } from '../../support/projectDetails/page';
 
 test.beforeEach(() => {
-  // Interventions load from TreeMapper, which can take most of the 30 s a preview allows, and each test loads the page twice.
+  // Most tests load the page twice, each time with every intervention of the project, which is about 25 MB.
   test.slow();
 });
 
 // The first load only reads live ids from staging. Each test then opens its own link, as a visitor following a shared link would.
 const readProjectData = async (page: Page) => {
-  const { sites, interventions } = await openProject(page);
+  const { sites, interventions } = await openProjectWithInterventions(page);
   const [intervention] = await interventions();
   expect(sites.length, 'sites on the project').toBeGreaterThan(1);
   expect(intervention, 'an intervention on the project').toBeDefined();
@@ -50,7 +53,7 @@ test('a shared intervention link shows that intervention instead of a site', asy
 test('an intervention link with an unknown intervention falls back to the first site', async ({
   page,
 }) => {
-  const { sites, interventions } = await openProject(
+  const { sites, interventions } = await openProjectWithInterventions(
     page,
     '?ploc=no-such-intervention'
   );
@@ -96,7 +99,7 @@ test('choosing a site while an intervention is selected clears the intervention'
 test('choosing an intervention type from the dropdown selects it, keeps the URL and closes the list', async ({
   page,
 }) => {
-  const { sites, interventions } = await openProject(page);
+  const { sites, interventions } = await openProjectWithInterventions(page);
   const [intervention] = await interventions();
   expect(intervention, 'an intervention on the project').toBeDefined();
   const { type } = intervention;
