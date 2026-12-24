@@ -6,7 +6,10 @@ import {
   INTERVENTIONS_TIMEOUT,
   projectPath,
 } from '../support/projectDetails/data';
-import { saveInterventions } from '../support/projectDetails/savedInterventions';
+import {
+  INTERVENTIONS_URL,
+  saveInterventions,
+} from '../support/projectDetails/savedInterventions';
 
 type Captured = { url: string; status: number; body: string };
 
@@ -27,12 +30,12 @@ const RATE_LIMIT_MAX_WAIT = 120_000;
  * `response.body()` does not work either, because Chrome drops a body this large before it can be read.
  */
 const keepInterventionsResponse = (page: Page) =>
-  page.addInitScript(() => {
+  page.addInitScript((urlPattern) => {
     const originalFetch = window.fetch;
     window.fetch = (input, init) => {
       const request = originalFetch(input, init);
       const url = input instanceof Request ? input.url : String(input);
-      if (/\/project\/[^/]+\/interventions$/.test(url)) {
+      if (new RegExp(urlPattern).test(url)) {
         window.__interventionsRequest = request.then(async (response) => ({
           url,
           status: response.status,
@@ -43,7 +46,7 @@ const keepInterventionsResponse = (page: Page) =>
       }
       return request;
     };
-  });
+  }, INTERVENTIONS_URL.source);
 
 const loadInterventions = async (page: Page): Promise<Captured> => {
   await page.goto(projectPath());

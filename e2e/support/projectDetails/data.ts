@@ -6,7 +6,7 @@ import { test } from '../fixtures';
 import { LOCALE } from '../i18n';
 import { PROJECT } from '../testProject';
 import {
-  isInterventionsUrl,
+  INTERVENTIONS_URL,
   savedInterventionsFile,
 } from './savedInterventions';
 
@@ -95,7 +95,7 @@ const FAKE_INTERVENTION: ProjectIntervention = {
  */
 export const openProject = async (page: Page, query = '') => {
   // Stays in place for every later page load in the test. The same goes for the route below.
-  await page.route(isInterventionsUrl, (route) =>
+  await page.route(INTERVENTIONS_URL, (route) =>
     route.fulfill({
       json: {
         statusCode: 200,
@@ -132,7 +132,7 @@ export const openProjectWithInterventions = async (page: Page, query = '') => {
   // Not every test calls `interventions()`, so a missing file must not also fail the test as an unhandled rejection.
   servedFile.catch(() => {});
 
-  await page.route(isInterventionsUrl, async (route) => {
+  await page.route(INTERVENTIONS_URL, async (route) => {
     const file = savedInterventionsFile(route.request().url());
     if (!existsSync(file)) {
       rejectFile(
