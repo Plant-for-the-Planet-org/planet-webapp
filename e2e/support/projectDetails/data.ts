@@ -17,7 +17,11 @@ export type ProjectIntervention = {
 type ProjectResponse = {
   sites?: { properties: { id: string; name: string }; geometry: unknown }[];
 };
-type InterventionsResponse = { data: ProjectIntervention[] | null };
+/** TreeMapper's envelope, with only the fields the tests use. */
+export type InterventionsResponse = {
+  statusCode: number;
+  data: ProjectIntervention[] | null;
+};
 
 // TreeMapper can be slow, so waits on intervention data allow more than the default Playwright timeout.
 export const INTERVENTIONS_TIMEOUT = 30_000;
