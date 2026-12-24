@@ -152,3 +152,21 @@ export type RegistrationSuperclusterProperties =
   | MyContributionsSingleRegistration
   | ClusterProperties;
 export type ProfilePageType = 'private' | 'public';
+
+type TreemapperTreeCount = { trees: number; interventions: number };
+
+/** Response of TreeMapper's `GET /users/me/trees`. */
+export interface TreemapperTreeSummary {
+  totals: TreemapperTreeCount & {
+    projects: number;
+    lastRegisteredAt: string | null;
+  };
+  /** Part of `totals` that came from old Platform registrations. */
+  migrated: TreemapperTreeCount;
+  byType: (TreemapperTreeCount & { type: string })[];
+  projects: (TreemapperTreeCount & {
+    uid: string;
+    name: string;
+    lastRegisteredAt: string | null;
+  })[];
+}
