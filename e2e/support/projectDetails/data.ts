@@ -7,7 +7,7 @@ import { LOCALE } from '../i18n';
 import { PROJECT } from '../testProject';
 import {
   INTERVENTIONS_URL,
-  savedInterventionsFile,
+  savedInterventionsPath,
 } from './savedInterventions';
 
 /** `hasShape` is false for a site without geometry, which the map leaves out. */
@@ -133,7 +133,7 @@ export const openProjectWithInterventions = async (page: Page, query = '') => {
   servedFile.catch(() => {});
 
   await page.route(INTERVENTIONS_URL, async (route) => {
-    const file = savedInterventionsFile(route.request().url());
+    const file = savedInterventionsPath(route.request().url());
     if (!existsSync(file)) {
       rejectFile(
         new Error(

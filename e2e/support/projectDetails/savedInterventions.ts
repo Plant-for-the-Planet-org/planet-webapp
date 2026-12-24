@@ -12,7 +12,7 @@ export const INTERVENTIONS_URL =
   /\/project\/([^/?#]+)\/interventions(?=[?#]|$)/;
 
 /** Named after the project in the URL, so a test can never get another project's interventions. */
-export const savedInterventionsFile = (url: string) => {
+export const savedInterventionsPath = (url: string) => {
   const projectId = INTERVENTIONS_URL.exec(url)?.[1];
   if (!projectId) throw new Error(`${url} is not an interventions URL.`);
   return path.join(SAVED_DIR, `${projectId}.json`);
@@ -21,5 +21,5 @@ export const savedInterventionsFile = (url: string) => {
 /** Saves the body exactly as TreeMapper sent it. */
 export const saveInterventions = (url: string, body: string) => {
   mkdirSync(SAVED_DIR, { recursive: true });
-  writeFileSync(savedInterventionsFile(url), body);
+  writeFileSync(savedInterventionsPath(url), body);
 };
