@@ -27,9 +27,12 @@ test.beforeEach(() => {
 // The first load only reads live ids from staging. Each test then opens its own link, as a visitor following a shared link would.
 const readProjectData = async (page: Page) => {
   const { sites, interventions } = await openProjectWithInterventions(page);
-  const [intervention] = await interventions();
+  // Staging may hold interventions without geometry, which the page cannot open.
+  const intervention = (await interventions()).find(({ geometry }) => geometry);
   expect(sites.length, 'sites on the project').toBeGreaterThan(1);
-  expect(intervention, 'an intervention on the project').toBeDefined();
+  if (!intervention) {
+    throw new Error('The project has no intervention with geometry.');
+  }
   return { sites, intervention };
 };
 

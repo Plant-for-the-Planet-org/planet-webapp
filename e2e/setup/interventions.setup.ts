@@ -99,12 +99,17 @@ test('TreeMapper returns the interventions of the test project', async ({
   expect(interventions.length, 'number of interventions').toBeGreaterThan(0);
 
   const incomplete = interventions.filter(
-    ({ id, hid, type, geometry }) => !id || !hid || !type || !geometry
+    ({ id, hid, type }) => !id || !hid || !type
   );
   expect(
     incomplete.map(({ id, hid }) => id ?? hid),
-    'interventions without an id, hid, type or geometry'
+    'interventions without an id, hid or type'
   ).toEqual([]);
+  // The map leaves out interventions without geometry, so some may lack it, but the intervention tests need at least one that has it.
+  expect(
+    interventions.some(({ geometry }) => geometry),
+    'at least one intervention with geometry'
+  ).toBe(true);
 
   saveInterventions(url, body);
 });
