@@ -58,6 +58,12 @@ describe('fetchSiteFires', () => {
     expect(consoleError).not.toHaveBeenCalled();
   });
 
+  it('returns no fires when the reply is not a FeatureCollection', async () => {
+    stubFetch(200, null);
+
+    await expect(fetchSiteFires('site_abc')).resolves.toEqual([]);
+  });
+
   it('throws when FireAlert fails for another reason', async () => {
     stubFetch(500, { message: 'Internal Server Error' });
 
