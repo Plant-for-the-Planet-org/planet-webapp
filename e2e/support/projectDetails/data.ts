@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 import type { Geometry } from 'geojson';
 
 import { existsSync, readFileSync } from 'node:fs';
+import { test } from '../fixtures';
 import { LOCALE } from '../i18n';
 import { PROJECT } from '../testProject';
 import {
@@ -114,6 +115,14 @@ export const openProject = async (page: Page, query = '') => {
  * Only the `chromium-interventions` project waits for that setup, so call this from an `intervention-*.spec.ts` file.
  */
 export const openProjectWithInterventions = async (page: Page, query = '') => {
+  // Without this check, a test in another project could still pass locally, where one worker happens to run the setup first, and then fail in CI.
+  const { name, dependencies } = test.info().project;
+  if (!dependencies.includes('interventions-setup')) {
+    throw new Error(
+      `The ${name} project does not wait for interventions-setup, so it cannot use openProjectWithInterventions. Name the spec file intervention-*.spec.ts, or use openProject.`
+    );
+  }
+
   let resolveFile: (file: string) => void;
   let rejectFile: (error: Error) => void;
   const servedFile = new Promise<string>((resolve, reject) => {
@@ -128,7 +137,7 @@ export const openProjectWithInterventions = async (page: Page, query = '') => {
     if (!existsSync(file)) {
       rejectFile(
         new Error(
-          `${file} is missing. The interventions-setup project saves it, so do not use --no-deps, and name the spec file intervention-*.spec.ts.`
+          `${file} is missing. The interventions-setup project saves it, so do not use --no-deps, and in UI mode run that project first.`
         )
       );
       await route.abort();
