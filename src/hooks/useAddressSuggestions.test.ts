@@ -77,6 +77,29 @@ describe('useAddressSuggestions', () => {
     expect(result.current.suggestions).toEqual([]);
   });
 
+  it('ignores a reply for the previous text', async () => {
+    const { result } = setup();
+    act(() => result.current.handleInputChange('Hauptstr'));
+    await wait(DELAY);
+    act(() => result.current.handleInputChange('Bahnhofstr'));
+    await reply(0, list('Hauptstr. 1, Berlin'));
+    expect(result.current.suggestions).toEqual([]);
+
+    await wait(DELAY);
+    await reply(1, list('Bahnhofstr. 1, Berlin'));
+    expect(result.current.suggestions).toEqual(list('Bahnhofstr. 1, Berlin'));
+  });
+
+  it('keeps a pending reply when the same text is reported again', async () => {
+    const { result } = setup();
+    act(() => result.current.handleInputChange('Hauptstr'));
+    await wait(DELAY);
+    act(() => result.current.handleInputChange('Hauptstr'));
+    await reply(0, list('Hauptstr. 1, Berlin'));
+
+    expect(result.current.suggestions).toEqual(list('Hauptstr. 1, Berlin'));
+  });
+
   it('searches again when the country changes', async () => {
     const { result, rerender } = setup();
     act(() => result.current.handleInputChange('Hauptstr'));

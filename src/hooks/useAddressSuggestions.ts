@@ -82,8 +82,12 @@ export const useAddressSuggestions = ({
   );
 
   useEffect(() => {
-    // The list, and any reply already on its way, are for the previous country.
+    // Ignore any reply already on its way: it is for the previous text or country.
     latestRequestIdRef.current++;
+  }, [inputValue, country]);
+
+  useEffect(() => {
+    // The list is for the previous country.
     setSuggestions([]);
   }, [country]);
 
