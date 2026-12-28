@@ -10,7 +10,7 @@ import { useAuthSession } from '../../../hooks/useAuthSession';
 
 function VerifyEmailComponent(): ReactElement {
   const t = useTranslations('Common');
-  const { loginWithRedirect } = useAuthSession();
+  const { redirectToAuth0Login } = useAuthSession();
 
   const { theme } = useContext(ThemeContext);
   return (
@@ -36,13 +36,7 @@ function VerifyEmailComponent(): ReactElement {
       </span>
       <button
         id={'verifyEmail'}
-        onClick={() =>
-          loginWithRedirect({
-            redirectUri: `${window.location.origin}/login`,
-            // Legacy compatibility read, kept until Auth0 redirects are migrated off localStorage.language (see issue #3234).
-            ui_locales: localStorage.getItem('language') || 'en',
-          })
-        }
+        onClick={redirectToAuth0Login}
         className={'primaryButton'}
         style={{ marginTop: '10px' }}
       >

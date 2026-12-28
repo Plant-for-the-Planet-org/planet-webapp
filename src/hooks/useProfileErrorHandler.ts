@@ -19,7 +19,7 @@ const getProfileErrorMessage = (err: APIError): string =>
 const useProfileErrorHandler = () => {
   const router = useRouter();
   const locale = useLocale();
-  const { loginWithRedirect } = useAuthSession();
+  const { redirectToAuth0Login } = useAuthSession();
   const { localizedPath } = useLocalizedPath();
   // store: state
   const tenantId = useTenantStore((state) => state.tenantConfig.id);
@@ -56,11 +56,7 @@ const useProfileErrorHandler = () => {
           }
           registerRedirectAttempt();
 
-          loginWithRedirect({
-            redirectUri: `${window.location.origin}/login`,
-            // Legacy compatibility read, kept until Auth0 redirects are migrated off localStorage.language (see issue #3234).
-            ui_locales: localStorage.getItem('language') || 'en',
-          });
+          redirectToAuth0Login();
           break;
 
         // 403: access forbidden. If impersonating, stop and reload the real user
@@ -97,7 +93,7 @@ const useProfileErrorHandler = () => {
     },
     [
       router,
-      loginWithRedirect,
+      redirectToAuth0Login,
       localizedPath,
       setToken,
       setHasAuthFailed,
