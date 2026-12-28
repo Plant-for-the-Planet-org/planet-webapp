@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import styles from '../../styles/ProjectReviews.module.scss';
 import DownloadReportIcon from '../../../../../../public/assets/images/icons/projectV2/DownloadReportIcon';
 import VerifiedIcon from '@mui/icons-material/Verified';
-import { getPDFFile } from '../../../../../utils/getImageURL';
+import { getProjectPDFUrl } from '../../../../../utils/getImageURL';
 import parse from 'date-fns/parse';
 import format from 'date-fns/format';
 import { localeMapForDate } from '../../../../../utils/language/getLanguageName';
@@ -57,7 +57,7 @@ const SingleReview = ({ singleReview }: Props) => {
         <a
           target="_blank"
           rel="noopener noreferrer"
-          href={getPDFFile('projectReview', singleReview.pdf)}
+          href={getProjectPDFUrl('projectReview', singleReview)}
         >
           <p>{tProjectDetails('report')}</p>
           <DownloadReportIcon width={12} color={colors.warmBlue} />

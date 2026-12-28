@@ -5,7 +5,7 @@ import getFormattedCurrency from '../../../../../utils/countryCurrency/getFormat
 import { useLocale } from 'next-intl';
 import DownloadsButton from './DownloadButton';
 import DownloadsLabel from './DownloadsLabel';
-import { getPDFFile } from '../../../../../utils/getImageURL';
+import { getProjectPDFUrl } from '../../../../../utils/getImageURL';
 
 interface Props {
   expenses: ProjectExpense[];
@@ -19,7 +19,7 @@ const ProjectExpenseReports = ({ expenses }: Props) => {
   return (
     <div className={styles.expenseContainer}>
       {expenses?.map((expense) => {
-        const pdfUrl = getPDFFile('projectExpense', expense.pdf);
+        const pdfUrl = getProjectPDFUrl('projectExpense', expense);
         const formattedAmount = getFormattedCurrency(
           locale,
           'EUR',

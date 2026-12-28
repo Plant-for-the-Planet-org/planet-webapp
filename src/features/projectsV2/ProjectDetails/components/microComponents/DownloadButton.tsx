@@ -2,7 +2,7 @@ import DownloadIcon from '../../../../../../public/assets/images/icons/projectV2
 import styles from '../../styles/ProjectInfo.module.scss';
 import themeProperties from '../../../../../theme/themeProperties';
 
-const DownloadsButton = ({ pdfUrl }: { pdfUrl: string }) => {
+const DownloadsButton = ({ pdfUrl }: { pdfUrl?: string }) => {
   return (
     <a
       className={styles.downloadIcon}
