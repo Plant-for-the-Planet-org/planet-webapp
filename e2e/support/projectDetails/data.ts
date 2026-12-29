@@ -1,8 +1,14 @@
 import type { Page } from '@playwright/test';
 import type { Geometry } from 'geojson';
 
+import { existsSync, readFileSync } from 'node:fs';
+import { test } from '../fixtures';
 import { LOCALE } from '../i18n';
 import { PROJECT } from '../testProject';
+import {
+  INTERVENTIONS_URL,
+  savedInterventionsPath,
+} from './savedInterventions';
 
 /** `hasShape` is false for a site without geometry, which the map leaves out. */
 export type ProjectSite = { id: string; name: string; hasShape: boolean };
@@ -17,7 +23,11 @@ export type ProjectIntervention = {
 type ProjectResponse = {
   sites?: { properties: { id: string; name: string }; geometry: unknown }[];
 };
-type InterventionsResponse = { data: ProjectIntervention[] | null };
+/** TreeMapper's envelope, with only the fields the tests use. */
+export type InterventionsResponse = {
+  statusCode: number;
+  data: ProjectIntervention[] | null;
+};
 
 // TreeMapper can be slow, so waits on intervention data allow more than the default Playwright timeout.
 export const INTERVENTIONS_TIMEOUT = 30_000;
@@ -27,13 +37,9 @@ export const projectPath = (query = '') => `/${LOCALE}/${PROJECT.slug}${query}`;
 const isProjectUrl = (url: URL) =>
   url.pathname.endsWith(`/app/projects/${PROJECT.slug}`);
 
-// TreeMapper's host differs between environments, so match on the path only.
-const isInterventionsUrl = (url: URL) =>
-  /\/project\/[^/]+\/interventions$/.test(url.pathname);
-
 /**
  * Resolves with the JSON of the first response whose URL matches, or rejects with its status if it fails, and passes the response on to the page unchanged.
- * Read in the route, not with `waitForResponse`, because Chrome drops large bodies such as the interventions from its cache before a test can read them.
+ * Read in the route, not with `waitForResponse`, because Chrome can drop a large body from its cache before a test can read it.
  */
 const captureJson = <T>(page: Page, matches: (url: URL) => boolean) =>
   new Promise<T>((resolve, reject) => {
@@ -50,7 +56,7 @@ const captureJson = <T>(page: Page, matches: (url: URL) => boolean) =>
             );
           await route.fulfill({ response });
         } catch (error) {
-          // A test that never reads interventions can end while TreeMapper is still answering, which closes the page mid-request. Nothing waits for the error then, so passing it on is harmless.
+          // The page can close mid-request when a test fails early.
           reject(error);
           await route.abort().catch(() => {});
         }
@@ -59,29 +65,90 @@ const captureJson = <T>(page: Page, matches: (url: URL) => boolean) =>
     );
   });
 
-/**
- * Opens the project page and returns the project's sites and interventions as the page fetched them.
- * Staging data changes, so tests take ids and names from here instead of hard-coding them.
- */
-export const openProject = async (page: Page, query = '') => {
+const openAndReadSites = async (page: Page, query: string) => {
   const projectJson = captureJson<ProjectResponse>(page, isProjectUrl);
-  const interventionsJson = captureJson<InterventionsResponse>(
-    page,
-    isInterventionsUrl
-  );
-  // Site tests never read interventions, so a TreeMapper error must not fail them as an unhandled rejection. `interventions()` still sees it.
-  interventionsJson.catch(() => {});
 
   await page.goto(projectPath(query));
 
   const project = await projectJson;
-  const sites: ProjectSite[] = (project.sites ?? []).map((site) => ({
-    id: site.properties.id,
-    name: site.properties.name,
-    hasShape: Boolean(site.geometry),
-  }));
+  return (project.sites ?? []).map(
+    (site): ProjectSite => ({
+      id: site.properties.id,
+      name: site.properties.name,
+      hasShape: Boolean(site.geometry),
+    })
+  );
+};
 
-  // Only intervention tests wait for TreeMapper, so site tests do not depend on it.
+// The app shows the satellite map for a project with no interventions, so site tests get one to stay on the normal map. It is far from every site, so it never covers one.
+const FAKE_INTERVENTION: ProjectIntervention = {
+  id: 'e2e-fake-intervention',
+  hid: 'E2EFAKE',
+  type: 'single-tree-registration',
+  geometry: { type: 'Point', coordinates: [0, 0] },
+};
+
+/**
+ * Opens the project page with one fake intervention, and returns the project's sites as the page fetched them.
+ * TreeMapper is never called, so site tests do not depend on it or use up its rate limit.
+ * Staging data changes, so tests take ids and names from here instead of hard-coding them.
+ */
+export const openProject = async (page: Page, query = '') => {
+  // Stays in place for every later page load in the test. The same goes for the route below.
+  await page.route(INTERVENTIONS_URL, (route) =>
+    route.fulfill({
+      json: {
+        statusCode: 200,
+        message: 'Interventions retrieved successfully',
+        error: null,
+        data: [FAKE_INTERVENTION],
+        code: 'interventions_fetched',
+      },
+    })
+  );
+  return { sites: await openAndReadSites(page, query) };
+};
+
+/**
+ * Like `openProject`, but the page gets the real interventions that `e2e/setup/interventions.setup.ts` saved at the start of the run.
+ * `interventions()` waits until the page has asked for them.
+ * Only the `chromium-interventions` project waits for that setup, so call this from an `intervention-*.spec.ts` file.
+ */
+export const openProjectWithInterventions = async (page: Page, query = '') => {
+  // Without this check, a test in another project could still pass locally, where one worker happens to run the setup first, and then fail in CI.
+  const { name, dependencies } = test.info().project;
+  if (!dependencies.includes('interventions-setup')) {
+    throw new Error(
+      `The ${name} project does not wait for interventions-setup, so it cannot use openProjectWithInterventions. Name the spec file intervention-*.spec.ts, or use openProject.`
+    );
+  }
+
+  let resolveFile: (file: string) => void;
+  let rejectFile: (error: Error) => void;
+  const servedFile = new Promise<string>((resolve, reject) => {
+    resolveFile = resolve;
+    rejectFile = reject;
+  });
+  // Not every test calls `interventions()`, so a missing file must not also fail the test as an unhandled rejection.
+  servedFile.catch(() => {});
+
+  await page.route(INTERVENTIONS_URL, async (route) => {
+    const file = savedInterventionsPath(route.request().url());
+    if (!existsSync(file)) {
+      rejectFile(
+        new Error(
+          `${file} is missing. The interventions-setup project saves it, so do not use --no-deps, and in UI mode run that project first.`
+        )
+      );
+      await route.abort();
+      return;
+    }
+    await route.fulfill({ path: file, contentType: 'application/json' });
+    resolveFile(file);
+  });
+
+  const sites = await openAndReadSites(page, query);
+
   const interventions = async (): Promise<ProjectIntervention[]> => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const timeout = new Promise<never>((_, reject) => {
@@ -96,7 +163,10 @@ export const openProject = async (page: Page, query = '') => {
       );
     });
     try {
-      const body = await Promise.race([interventionsJson, timeout]);
+      const file = await Promise.race([servedFile, timeout]);
+      const body: InterventionsResponse = JSON.parse(
+        readFileSync(file, 'utf8')
+      );
       return (body.data ?? []).map(({ id, hid, type, geometry }) => ({
         id,
         hid,

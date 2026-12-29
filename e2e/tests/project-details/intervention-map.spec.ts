@@ -5,7 +5,10 @@ import {
   mapCanvas,
   mapCenter,
 } from '../../support/map';
-import { openProject, projectPath } from '../../support/projectDetails/data';
+import {
+  openProjectWithInterventions,
+  projectPath,
+} from '../../support/projectDetails/data';
 import {
   expectMapOnIntervention,
   expectMapOnSite,
@@ -26,7 +29,7 @@ import {
 
 test.beforeEach(async ({ page }) => {
   await allowSoftwareWebGL(page);
-  // The map renders in software without a GPU, as in CI, and interventions load from TreeMapper, so both are slow.
+  // The map renders in software without a GPU, as in CI, which is slow.
   test.slow();
 });
 
@@ -34,7 +37,7 @@ test('a shared intervention link moves the map to it and highlights it', async (
   page,
 }) => {
   // The first load only reads live ids. The shared link then opens at the world view, so reaching the intervention proves the map moved.
-  const { interventions } = await openProject(page);
+  const { interventions } = await openProjectWithInterventions(page);
   // The map zooms only to points and polygons.
   const intervention = (await interventions()).find(
     (item) => interventionBounds(item) !== null
@@ -56,7 +59,7 @@ test('a shared intervention link moves the map to it and highlights it', async (
 });
 
 test('clicking an intervention on the map selects it', async ({ page }) => {
-  const { interventions } = await openProject(page);
+  const { interventions } = await openProjectWithInterventions(page);
   const [firstSite] = await waitForMapSites(page);
   // Clicks only work once the map has settled on the default site, or the intervention moves away under the pointer.
   await expectMapOnSite(page, firstSite);
@@ -83,7 +86,7 @@ test('clicking an intervention on the map selects it', async ({ page }) => {
 test('choosing an intervention type shows only that type on the map', async ({
   page,
 }) => {
-  await openProject(page);
+  await openProjectWithInterventions(page);
   const typesOnMap = await waitForMapInterventionTypes(page);
   // Each type needs another one to hide, or a map that ignored the filter would still pass.
   expect(typesOnMap.length, 'intervention types on the map').toBeGreaterThan(1);
