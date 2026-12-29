@@ -1,5 +1,17 @@
+import type { DocumentReference } from '@planet-sdk/common';
+
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getProjectPDFUrl } from './getImageURL';
+
+const sampleDocument: DocumentReference = {
+  id: 'doc_1',
+  url: '/app/documents/doc_1',
+  filename: 'review.pdf',
+  mimeType: 'application/pdf',
+  size: 1024,
+  version: 1,
+  uploadedAt: '2026-12-21T10:00:00+00:00',
+};
 
 describe('getProjectPDFUrl', () => {
   beforeEach(() => {
@@ -15,7 +27,7 @@ describe('getProjectPDFUrl', () => {
     expect(
       getProjectPDFUrl('projectReview', {
         pdf: null,
-        document: { url: '/app/documents/doc_1' },
+        document: sampleDocument,
       })
     ).toBe('https://api.example.org/app/documents/doc_1?inline=1');
   });
@@ -24,7 +36,7 @@ describe('getProjectPDFUrl', () => {
     expect(
       getProjectPDFUrl('projectExpense', {
         pdf: 'old.pdf',
-        document: { url: '/app/documents/doc_1' },
+        document: sampleDocument,
       })
     ).toBe('https://api.example.org/app/documents/doc_1?inline=1');
   });

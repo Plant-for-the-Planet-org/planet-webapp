@@ -1,3 +1,5 @@
+import type { Certificate, ProjectExpense, Review } from '@planet-sdk/common';
+
 /**
  * Retrieves the image url.
  * @returns {string} The URL of the image.
@@ -12,10 +14,10 @@ export default function getImageUrl(
   return `${process.env.CDN_URL}/media/cache/${category}/${variant}/${imageName}`;
 }
 
-interface ProjectFile {
-  pdf?: string | null;
-  document?: { url: string } | null;
-}
+type ProjectFile = Pick<
+  Certificate | ProjectExpense | Review,
+  'pdf' | 'document'
+>;
 
 /**
  * Retrieves the url of a PDF uploaded for a project.
