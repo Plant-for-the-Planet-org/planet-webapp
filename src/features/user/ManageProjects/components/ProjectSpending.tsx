@@ -12,7 +12,7 @@ import { useForm, Controller } from 'react-hook-form';
 import { useTranslations } from 'next-intl';
 import BackArrow from '../../../../../public/assets/images/icons/headerIcons/BackArrow';
 import { useDropzone } from 'react-dropzone';
-import { getPDFFile } from '../../../../utils/getImageURL';
+import { getProjectPDFUrl } from '../../../../utils/getImageURL';
 import PDFRed from '../../../../../public/assets/images/icons/manageProjects/PDFRed';
 import TrashIcon from '../../../../../public/assets/images/icons/manageProjects/Trash';
 import { localeMapForDate } from '../../../../utils/language/getLanguageName';
@@ -205,7 +205,7 @@ export default function ProjectSpending({
                   <a
                     target="_blank"
                     rel="noopener noreferrer"
-                    href={getPDFFile('projectExpense', report.pdf)}
+                    href={getProjectPDFUrl('projectExpense', report)}
                   >
                     <PDFRed />
                   </a>
