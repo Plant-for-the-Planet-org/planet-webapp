@@ -3,7 +3,7 @@ import type {
   ResolvedAddress,
 } from '../features/common/types/geocoder';
 
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   getAddressDetailsFromText,
   getAddressSuggestions,
@@ -71,22 +71,37 @@ export const useAddressSuggestions = ({
     () => {
       const trimmedInput = inputValue.trim();
 
-      // Clear suggestions if input is empty or just whitespace
-      if (trimmedInput === '') {
-        setSuggestions([]);
-        return;
-      }
+      // `handleInputChange` has already cleared the suggestions
+      if (trimmedInput === '') return;
 
       // `getAddressSuggestions` skips the API call for inputs of 3 characters or fewer and resolves to an empty list.
       fetchSuggestions(trimmedInput);
     },
     debounceDelay,
-    [inputValue]
+    [inputValue, country]
   );
 
-  const handleInputChange = useCallback((value: string) => {
-    setInputValue(value);
-  }, []);
+  useEffect(() => {
+    // Ignore any reply already on its way: it is for the previous text or country.
+    latestRequestIdRef.current++;
+  }, [inputValue, country]);
+
+  useEffect(() => {
+    // The list is for the previous country.
+    setSuggestions([]);
+  }, [country]);
+
+  const handleInputChange = useCallback(
+    (value: string) => {
+      if (value.trim() === '') {
+        // Don't wait for the debounce, or a reply on its way would bring back an old list.
+        clearSuggestions();
+        return;
+      }
+      setInputValue(value);
+    },
+    [clearSuggestions]
+  );
 
   const selectSuggestion = useCallback(
     async (value: string) => {
