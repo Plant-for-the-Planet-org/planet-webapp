@@ -23,15 +23,25 @@ export const useAuthSession = () => {
       clearRedirectCount();
       localStorage.removeItem('redirectLink');
       sessionStorage.removeItem('donationReceiptContext');
-      logoutFromAuth0({ returnTo: returnUrl });
+      logoutFromAuth0({ logoutParams: { returnTo: returnUrl } });
     },
     [logoutFromAuth0]
   );
 
+  const redirectToAuth0Login = useCallback(() => {
+    loginWithRedirect({
+      authorizationParams: {
+        redirect_uri: `${window.location.origin}/login`,
+        // Legacy compatibility read, kept until Auth0 redirects are migrated off localStorage.language (see issue #3234).
+        ui_locales: localStorage.getItem('language') || 'en',
+      },
+    });
+  }, [loginWithRedirect]);
+
   return {
     isAuthLoading,
     isAuthenticated,
-    loginWithRedirect,
+    redirectToAuth0Login,
     getAccessTokenSilently,
     logoutUser,
     auth0User,

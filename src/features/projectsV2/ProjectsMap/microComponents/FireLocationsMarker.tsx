@@ -1,19 +1,14 @@
 import type { ReactElement } from 'react';
-import type {
-  FireFeature,
-  FireFeatureCollection,
-} from '../../../common/types/fireLocation';
+import type { FireFeature } from '../../../common/types/fireLocation';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Marker, Source } from 'react-map-gl/maplibre';
 import FireIcon from '../../../../../public/assets/images/icons/FireIcon';
-import { useApi } from '../../../../hooks/useApi';
 import { useSingleProjectStore } from '../../../../stores';
+import { fetchSiteFires } from '../../../../utils/fetchSiteFires';
 import { getSiteIdFromIndex } from '../../../../utils/projectV2';
 import FirePopup from '../FirePopup';
 import styles from '../FirePopup/FirePopup.module.scss';
-
-const ALERT_DURATION = '30d';
 
 const CONFIDENCE_PRIORITY: Record<
   FireFeature['properties']['confidence'],
@@ -108,7 +103,6 @@ export default function FireLocationsMarker(): ReactElement {
   const selectedSite = useSingleProjectStore((state) => state.selectedSite);
   // Use the store's checked selection, not the URL, so an unknown site id is never sent to the API. See #3273.
   const siteId = getSiteIdFromIndex(projectSites ?? [], selectedSite);
-  const { getApi } = useApi();
   const [fireFeatures, setFireFeatures] = useState<FireFeature[]>([]);
   const [activePopupFeature, setActivePopupFeature] =
     useState<FireFeature | null>(null);
@@ -123,34 +117,17 @@ export default function FireLocationsMarker(): ReactElement {
     // Drops a reply for a site that is no longer selected, so it cannot overwrite the newer site's fires.
     let isCancelled = false;
 
-    const fetchFires = async () => {
+    const loadFires = async () => {
       try {
-        const searchParams = new URLSearchParams();
-        searchParams.append('remoteId', siteId);
-        searchParams.append('span', ALERT_DURATION);
-        const fireAlertApiUrl =
-          process.env.NEXT_PUBLIC_FIREALERT_ENDPOINT ??
-          'https://fa.pp.eco/api/v1';
-        const url = `${fireAlertApiUrl}/fires?${searchParams.toString()}`;
-        const fetchedFires = await getApi<FireFeatureCollection>(url);
+        const allFeatures = await fetchSiteFires(siteId);
         if (isCancelled) return;
-        const allFeatures =
-          fetchedFires?.type === 'FeatureCollection'
-            ? fetchedFires.features ?? []
-            : [];
         setFireFeatures(selectFiresForDisplay(allFeatures));
       } catch (error: unknown) {
         if (isCancelled) return;
-        const apiMessage = (error as { errors?: { message?: string } })?.errors
-          ?.message;
-        const fallbackMessage =
-          error instanceof Error
-            ? error.message
-            : (error as { message?: string }).message;
-        console.log(apiMessage ?? fallbackMessage ?? String(error));
+        console.error('Could not load fires:', error);
       }
     };
-    fetchFires();
+    loadFires();
 
     return () => {
       isCancelled = true;

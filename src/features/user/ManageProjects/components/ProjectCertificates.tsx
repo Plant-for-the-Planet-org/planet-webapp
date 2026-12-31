@@ -11,7 +11,7 @@ import { useForm, Controller } from 'react-hook-form';
 import { useTranslations } from 'next-intl';
 import { useDropzone } from 'react-dropzone';
 import PDFRed from '../../../../../public/assets/images/icons/manageProjects/PDFRed';
-import { getPDFFile } from '../../../../utils/getImageURL';
+import { getProjectPDFUrl } from '../../../../utils/getImageURL';
 import TrashIcon from '../../../../../public/assets/images/icons/manageProjects/Trash';
 import { localeMapForDate } from '../../../../utils/language/getLanguageName';
 import { MobileDatePicker as MuiDatePicker } from '@mui/x-date-pickers/MobileDatePicker';
@@ -204,7 +204,7 @@ function ProjectCertificates({
                 <a
                   target="_blank"
                   rel="noopener noreferrer"
-                  href={getPDFFile('projectCertificate', report.pdf)}
+                  href={getProjectPDFUrl('projectCertificate', report)}
                 >
                   <PDFRed />
                 </a>

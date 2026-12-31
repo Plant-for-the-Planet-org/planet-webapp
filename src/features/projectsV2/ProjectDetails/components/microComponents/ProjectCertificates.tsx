@@ -3,7 +3,7 @@ import type { Certificate } from '@planet-sdk/common';
 import styles from '../../styles/ProjectInfo.module.scss';
 import DownloadsLabel from './DownloadsLabel';
 import DownloadButton from './DownloadButton';
-import { getPDFFile } from '../../../../../utils/getImageURL';
+import { getProjectPDFUrl } from '../../../../../utils/getImageURL';
 
 interface Props {
   certificates: Certificate[];
@@ -16,7 +16,7 @@ const ProjectCertificates = ({ certificates }: Props) => {
   return (
     <div className={styles.certificateDataContainer}>
       {certificates.map((certificate) => {
-        const pdfUrl = getPDFFile('projectCertificate', certificate.pdf);
+        const pdfUrl = getProjectPDFUrl('projectCertificate', certificate);
         return (
           <div key={certificate.id} className={styles.certificateItem}>
             {isMobile ? (

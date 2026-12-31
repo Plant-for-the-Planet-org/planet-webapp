@@ -43,7 +43,7 @@ function ClaimDonation(): ReactElement {
   const t = useTranslations('Redeem');
   const router = useRouter();
   const { localizedPath } = useLocalizedPath();
-  const { loginWithRedirect } = useAuthSession();
+  const { redirectToAuth0Login } = useAuthSession();
   const { postApiAuthenticated } = useApi();
   // local state
   const [code, setCode] = useState<string>('');
@@ -140,11 +140,7 @@ function ClaimDonation(): ReactElement {
       // store the claim link in localstorage
       if (typeof window !== 'undefined') {
         localStorage.setItem('redirectLink', router.asPath);
-        loginWithRedirect({
-          redirectUri: `${window.location.origin}/login`,
-          // Legacy compatibility read, kept until Auth0 redirects are migrated off localStorage.language (see issue #3234).
-          ui_locales: localStorage.getItem('language') || 'en',
-        });
+        redirectToAuth0Login();
       }
     }
   }, [isAuthResolved, userProfile]);

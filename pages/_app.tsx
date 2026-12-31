@@ -32,8 +32,9 @@ const Layout = dynamic(() => import('../src/features/common/Layout'), {
 });
 
 const onRedirectCallback = (appState?: AppState) => {
-  // Use Next.js's Router.replace method to replace the url
-  if (appState) Router.replace(appState?.returnTo || '/');
+  // Login flows save the return page in localStorage.redirectLink, and /login sends the user there; no flow passes appState.returnTo today, so this callback does not navigate.
+  // Auth0 v2 always passes an appState object (it sets response_type), so check returnTo, not appState. Navigating to '/' without a returnTo would unmount /login before it reads redirectLink.
+  if (appState?.returnTo) Router.replace(appState.returnTo);
 };
 
 // Client-side cache, shared for the whole session of the user in the browser.
@@ -142,13 +143,17 @@ const PlanetWeb = ({
         <Auth0Provider
           domain={domain}
           clientId={clientId}
-          redirectUri={
-            typeof window !== 'undefined' ? window.location.origin : ''
-          }
-          audience={'urn:plant-for-the-planet'}
+          // audience must stay inside authorizationParams: v2 ignores a top-level audience prop without any warning, and the API then rejects the tokens.
+          authorizationParams={{
+            redirect_uri:
+              typeof window !== 'undefined' ? window.location.origin : '',
+            audience: 'urn:plant-for-the-planet',
+          }}
           cacheLocation={'localstorage'}
           onRedirectCallback={onRedirectCallback}
           useRefreshTokens={true}
+          // v2 defaults this to false. With true, a missing or refused refresh token gets a new token through a hidden iframe instead of a full login redirect. Keep it: Auth0 rotates refresh tokens, so refused ones keep happening.
+          useRefreshTokensFallback={true}
         >
           <StoreInitializer isMobile={isMobile} tenantConfig={tenantConfig} />
           <ThemeProvider>

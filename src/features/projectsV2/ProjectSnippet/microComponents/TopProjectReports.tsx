@@ -2,7 +2,7 @@ import type { Review } from '@planet-sdk/common/build/types/project/common';
 
 import styles from '../styles/ProjectSnippet.module.scss';
 import VerifiedIcon from '@mui/icons-material/Verified';
-import { getPDFFile } from '../../../../utils/getImageURL';
+import { getProjectPDFUrl } from '../../../../utils/getImageURL';
 import parse from 'date-fns/parse';
 import format from 'date-fns/format';
 import { localeMapForDate } from '../../../../utils/language/getLanguageName';
@@ -51,7 +51,7 @@ export default function TopProjectReports({ projectReviews }: Props) {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="planet-links"
-                href={getPDFFile('projectReview', review.pdf)}
+                href={getProjectPDFUrl('projectReview', review)}
                 onClick={(e) => e.stopPropagation()}
               >
                 {t('viewReport')}

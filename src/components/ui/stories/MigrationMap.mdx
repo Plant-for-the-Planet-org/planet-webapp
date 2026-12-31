@@ -1,0 +1,19 @@
+import { Meta, Unstyled } from '@storybook/addon-docs/blocks';
+import { MigrationMapTable } from './MigrationMapTable';
+
+<Meta title="Design system/Migration map" />
+
+# Migration map
+
+Each MUI part the webapp uses, how many files use it on develop, and its shadcn match.
+
+- **Ready:** the shadcn part is on this branch, or no component is needed.
+- **Reference in #2989:** built in the reference PR. Copy it when a screen needs it.
+- **Partial:** some of it exists.
+- **Missing:** add it when the first page needs it.
+
+Each page PR updates this table in `src/components/ui/stories/MigrationMapTable.tsx`.
+
+<Unstyled>
+  <MigrationMapTable />
+</Unstyled>

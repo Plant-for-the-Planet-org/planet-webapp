@@ -1,6 +1,6 @@
 # React 19 migration plan
 
-> Status: planned on 2026-11-27, based on a read-only assessment of `develop` at `bcafeb214`. PR 1 and PR 1b are merged. PR 2 is in review. Later PRs have not started.
+> Status: planned on 2026-11-27, based on a read-only assessment of `develop` at `bcafeb214`. PR 1, PR 1b and PR 2 are merged. PR 3 is in review. PR 4 has not started.
 
 ## Goal
 
@@ -309,7 +309,7 @@ Results on 2026-12-07, on `develop` at `e69bc59b0` plus this PR at `9ac41b226`:
 
 | Package | From | To | Why |
 |---|---|---|---|
-| `@auth0/auth0-react` | 1.12.1 | 2.x | v1 only supports up to React 18 and is no longer maintained. |
+| `@auth0/auth0-react` | 1.12.1 | 2.31.0 | v1 only supports up to React 18 and is no longer maintained. |
 
 ### Files
 
@@ -322,18 +322,19 @@ Results on 2026-12-07, on `develop` at `e69bc59b0` plus this PR at `9ac41b226`:
 - `src/hooks/useAuthSession.ts`
 - `src/hooks/useInitializeAuth.ts`
 - `src/hooks/useProfileErrorHandler.ts`
+- `src/hooks/useInitializeUser.test.ts`
 - `package.json`, `package-lock.json`
 
 ### Tasks
 
-- [ ] Upgrade `@auth0/auth0-react` to the latest 2.x
-- [ ] In `_app.tsx`, move `redirectUri` and `audience` into `authorizationParams={{ redirect_uri, audience }}`
-- [ ] In `_app.tsx`, add `useRefreshTokensFallback={true}` to keep today's behavior (v2 defaults to `false`)
-- [ ] In the 7 `loginWithRedirect` calls, move `redirectUri`, `ui_locales` and the other login params into `authorizationParams`, renaming `redirectUri` to `redirect_uri`
-- [ ] Optional: add one shared helper for these 7 calls, since they all build the same options
-- [ ] In `useAuthSession.ts`, change `logout({ returnTo })` to `logout({ logoutParams: { returnTo } })`
-- [ ] Check that `getAccessTokenSilently` options and the `AppState` type still match v2
-- [ ] Update Auth0 mocks in hook tests if their shape changed
+- [x] Upgrade `@auth0/auth0-react` to the latest 2.x
+- [x] In `_app.tsx`, move `redirectUri` and `audience` into `authorizationParams={{ redirect_uri, audience }}`
+- [x] In `_app.tsx`, add `useRefreshTokensFallback={true}` to keep today's behavior (v2 defaults to `false`)
+- [x] In the 7 `loginWithRedirect` calls, move `redirectUri`, `ui_locales` and the other login params into `authorizationParams`, renaming `redirectUri` to `redirect_uri`
+- [x] Add one shared helper for these 7 calls: `redirectToAuth0Login` in `useAuthSession.ts`. `useAuthSession` no longer returns `loginWithRedirect`.
+- [x] In `useAuthSession.ts`, change `logout({ returnTo })` to `logout({ logoutParams: { returnTo } })`
+- [x] Check that `getAccessTokenSilently` options and the `AppState` type still match v2. In v2 it returns `string | undefined`, so `useInitializeAuth.ts` stores `null` when no token comes back.
+- [x] Update Auth0 mocks in hook tests if their shape changed
 
 ### Testing
 

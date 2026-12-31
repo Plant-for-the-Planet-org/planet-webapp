@@ -30,7 +30,8 @@ import {
 export default function Login(): ReactElement {
   const router = useRouter();
   const { localizedPath } = useLocalizedPath();
-  const { auth0Error, isAuthenticated, loginWithRedirect } = useAuthSession();
+  const { auth0Error, isAuthenticated, redirectToAuth0Login } =
+    useAuthSession();
   // store: state
   const userProfile = useUserStore((state) => state.userProfile);
   const isAuthResolved = useAuthStore((state) => state.isAuthResolved);
@@ -75,11 +76,7 @@ export default function Login(): ReactElement {
     }
 
     // Not authenticated → login
-    loginWithRedirect({
-      redirectUri: `${window.location.origin}/login`,
-      // Legacy compatibility read, kept until Auth0 redirects are migrated off localStorage.language (see issue #3234).
-      ui_locales: localStorage.getItem('language') || 'en',
-    });
+    redirectToAuth0Login();
   }, [userProfile, isAuthResolved, isInitialized]);
 
   if (!isInitialized) return <></>;

@@ -11,7 +11,7 @@ import { useAuthSession } from '../../../../../hooks/useAuthSession';
 import { useUserStore } from '../../../../../stores';
 
 const SignInButton = () => {
-  const { loginWithRedirect } = useAuthSession();
+  const { redirectToAuth0Login } = useAuthSession();
   const router = useRouter();
   const { localizedPath } = useLocalizedPath();
   const t = useTranslations('Common');
@@ -42,11 +42,7 @@ const SignInButton = () => {
         router.push(localizedPath('/profile'));
       }
     } else {
-      loginWithRedirect({
-        redirectUri: `${window.location.origin}/login`,
-        // Legacy compatibility read, kept until Auth0 redirects are migrated off localStorage.language (see issue #3234).
-        ui_locales: localStorage.getItem('language') || 'en',
-      });
+      redirectToAuth0Login();
     }
   }
   return isMobile ? (
