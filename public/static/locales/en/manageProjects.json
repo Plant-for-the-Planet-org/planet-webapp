@@ -372,6 +372,8 @@
     "mediaLoadFailed": "We couldn't load your photos. They are still there — please try again.",
     "sitesLoadFailed": "We couldn't load your sites. They are still there — please try again.",
     "projectsLoadFailed": "We couldn't load your projects. They are still there — please try again.",
+    "certificatesLoadFailed": "We couldn't load your certificates. They are still there. Please try again.",
+    "spendingLoadFailed": "We couldn't load your spending reports. They are still there. Please try again.",
     "questionnaireUnavailable": "We couldn't work out which questions apply to this project. Please let us know at support@plant-for-the-planet.org so we can sort it out.",
     "tryAgain": "Try again",
     "sectionFetchFailedIntro": "An error occurred while fetching the following information:",

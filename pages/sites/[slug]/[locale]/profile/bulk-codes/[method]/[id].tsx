@@ -106,7 +106,7 @@ export default function BulkCodeIssueCodesPage(): ReactElement {
         setProject(retrievedProject);
       } catch (err) {
         setErrors(handleError(err as APIError));
-        router.push(localizedPath('/'));
+        router.push(localizedPath('/profile/bulk-codes'));
       }
     }
 
