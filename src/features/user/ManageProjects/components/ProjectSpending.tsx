@@ -19,16 +19,15 @@ import { localeMapForDate } from '../../../../utils/language/getLanguageName';
 import { MobileDatePicker as MuiDatePicker } from '@mui/x-date-pickers/MobileDatePicker';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
-import { Button, TextField, IconButton } from '@mui/material';
+import { Alert, Button, TextField, IconButton } from '@mui/material';
 import CenteredContainer from '../../../common/Layout/CenteredContainer';
 import StyledForm from '../../../common/Layout/StyledForm';
 import InlineFormDisplayGroup from '../../../common/Layout/Forms/InlineFormDisplayGroup';
 import { handleError } from '@planet-sdk/common';
+import { parseApiError } from '../../../../utils/parseApiError';
 import { ProjectCreationTabs } from '..';
 import { useApi } from '../../../../hooks/useApi';
 import { clsx } from 'clsx';
-import { useRouter } from 'next/router';
-import useLocalizedPath from '../../../../hooks/useLocalizedPath';
 import { useErrorHandlingStore } from '../../../../stores/errorHandlingStore';
 import ProjectLockedBanner from './microComponent/ProjectLockedBanner';
 
@@ -59,8 +58,6 @@ export default function ProjectSpending({
   const nextStep = showQuestionnaire
     ? ProjectCreationTabs.QUESTIONNAIRE
     : ProjectCreationTabs.REVIEW;
-  const router = useRouter();
-  const { localizedPath } = useLocalizedPath();
   const {
     formState: { errors, isDirty },
     getValues,
@@ -75,6 +72,8 @@ export default function ProjectSpending({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [showForm, setShowForm] = useState<boolean>(true);
   const [uploadedFiles, setUploadedFiles] = useState<ProjectExpense[]>([]);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
 
   // store
   const setErrors = useErrorHandlingStore((state) => state.setErrors);
@@ -174,10 +173,12 @@ export default function ProjectSpending({
           setShowForm(false);
         }
         setUploadedFiles(result.expenses);
+        setLoadFailed(false);
       }
     } catch (err) {
-      setErrors(handleError(err as APIError));
-      router.push(localizedPath('/profile'));
+      // Staying put with an error beats navigating away: an empty list looks like the reports are gone.
+      setErrors(parseApiError(err as APIError));
+      setLoadFailed(true);
     }
   };
 
@@ -187,7 +188,7 @@ export default function ProjectSpending({
 
   useEffect(() => {
     fetchProjSpending();
-  }, [projectGUID]);
+  }, [projectGUID, retryCount]);
 
   const fiveYearsAgo = new Date();
   fiveYearsAgo.setFullYear(fiveYearsAgo.getFullYear() - 5);
@@ -196,6 +197,23 @@ export default function ProjectSpending({
       <StyledForm>
         {verificationStatus && (
           <ProjectLockedBanner verificationStatus={verificationStatus} />
+        )}
+        {loadFailed && (
+          <Alert
+            severity="error"
+            sx={{ mb: 2 }}
+            action={
+              <Button
+                color="inherit"
+                size="small"
+                onClick={() => setRetryCount((count) => count + 1)}
+              >
+                {tManageProjects('tryAgain')}
+              </Button>
+            }
+          >
+            {tManageProjects('spendingLoadFailed')}
+          </Alert>
         )}
         {uploadedFiles && uploadedFiles.length > 0 ? (
           <InlineFormDisplayGroup>

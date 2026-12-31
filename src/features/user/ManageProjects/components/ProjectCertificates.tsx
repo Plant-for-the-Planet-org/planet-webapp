@@ -17,14 +17,13 @@ import { localeMapForDate } from '../../../../utils/language/getLanguageName';
 import { MobileDatePicker as MuiDatePicker } from '@mui/x-date-pickers/MobileDatePicker';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
-import { TextField, Button, FormControlLabel } from '@mui/material';
+import { Alert, TextField, Button, FormControlLabel } from '@mui/material';
 import { handleError } from '@planet-sdk/common';
+import { parseApiError } from '../../../../utils/parseApiError';
 import InlineFormDisplayGroup from '../../../common/Layout/Forms/InlineFormDisplayGroup';
 import { useApi } from '../../../../hooks/useApi';
 import NewToggleSwitch from '../../../common/InputTypes/NewToggleSwitch';
 import { useErrorHandlingStore } from '../../../../stores/errorHandlingStore';
-import { useRouter } from 'next/router';
-import useLocalizedPath from '../../../../hooks/useLocalizedPath';
 
 type CertificateApiPayload = {
   issueDate: number;
@@ -38,8 +37,6 @@ function ProjectCertificates({
   setIsUploadingData,
   locale,
 }: ProjectCertificatesProps): ReactElement {
-  const router = useRouter();
-  const { localizedPath } = useLocalizedPath();
   const t = useTranslations('ManageProjects');
   const { postApiAuthenticated, getApiAuthenticated, deleteApiAuthenticated } =
     useApi();
@@ -59,6 +56,8 @@ function ProjectCertificates({
   );
   const [isCertified, setIsCertified] = useState<boolean>(true);
   const [showToggle, setShowToggle] = useState<boolean>(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
   // store
   const setErrors = useErrorHandlingStore((state) => state.setErrors);
 
@@ -124,9 +123,11 @@ function ProjectCertificates({
         setShowForm(false);
         setShowToggle(false);
         setUploadedFiles(result.certificates);
+        setLoadFailed(false);
       } catch (err) {
-        setErrors(handleError(err as APIError));
-        router.push(localizedPath('/profile'));
+        // Staying put with an error beats navigating away: an empty list looks like the certificates are gone.
+        setErrors(parseApiError(err as APIError));
+        setLoadFailed(true);
         setShowToggle(true);
         setIsCertified(false);
         setShowForm(true);
@@ -135,7 +136,7 @@ function ProjectCertificates({
     if (projectGUID && token) {
       fetchCertificates();
     }
-  }, [projectGUID]);
+  }, [projectGUID, retryCount]);
 
   const { getRootProps, getInputProps } = useDropzone({
     accept: '.pdf',
@@ -179,6 +180,24 @@ function ProjectCertificates({
 
   return (
     <div className={styles.certificateContainer}>
+      {loadFailed && (
+        <Alert
+          severity="error"
+          sx={{ mb: 2 }}
+          action={
+            <Button
+              color="inherit"
+              size="small"
+              onClick={() => setRetryCount((count) => count + 1)}
+            >
+              {t('tryAgain')}
+            </Button>
+          }
+        >
+          {t('certificatesLoadFailed')}
+        </Alert>
+      )}
+
       {showToggle && (
         <FormControlLabel
           label={<span className={styles.toggleText}>{t('isCertified')}</span>}
