@@ -8,7 +8,7 @@ import type { MapLayerOptionsType } from '../../../utils/mapsV2/mapSettings.conf
 import { Layer, Source } from 'react-map-gl/maplibre';
 import { useProjectMapStore } from '../../../stores';
 
-const TILE_SIZE = 128;
+const TILE_SIZE = 256;
 
 const getSelectedLayerKeys = (
   mapOptions: MapOptions

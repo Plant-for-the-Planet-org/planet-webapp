@@ -77,21 +77,15 @@ export type SingleExploreLayerConfig = {
   name: string;
   key: MapLayerOptionsType;
   description: string;
-  earthEngineAssetId: string;
   visParams: VisParams;
   zoomConfig: LayerZoomConfig;
   tileUrl: string;
-  googleEarthUrl: string;
-  metadata: Record<never, never>;
-  enabled: boolean;
-  createdAt: string;
-  updatedAt: string;
 };
 
 export type VisParams = {
-  max: number;
-  min: number;
-  palette: string[];
+  max?: number;
+  min?: number;
+  palette?: string[];
 };
 
 export type LayerZoomConfig = {
