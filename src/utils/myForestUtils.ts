@@ -15,6 +15,7 @@ import type {
   MyContributionsSingleRegistration,
   MyForestProject,
   ProjectListResponse,
+  TreemapperTreeSummary,
 } from '../features/common/types/myForest';
 import type { ProgressDataType } from '../features/user/Profile/ForestProgress/ForestProgressItem';
 import type { ContributionStats } from '../features/common/types/myForest';
@@ -173,31 +174,25 @@ export const extractAndClassifyProjectData = (
 };
 
 /**
- * helper function to calculate gift and received percentage for progress bar
- * @param target - specific target for the item
- * @param gift - contributions from gifts received
- * @param personal - contributions from donations made (including gifts given)
- * @returns object containing giftPercentage and personalPercentage
+ * Splits the progress bar into a Platform part and a TreeMapper part, as percentages of its width.
+ * Below the target, the full bar is the target. Past it, the full bar is everything achieved.
  */
 export const calculateGraphSegmentLengths = (
   target: number,
-  gift: number,
-  personal: number
-): { giftSegmentPercentage: number; personalSegmentPercentage: number } => {
-  if (target > gift + personal) {
-    const giftSegmentPercentage = (gift / target) * 100;
-    const personalSegmentPercentage = (personal / target) * 100;
-    return { giftSegmentPercentage, personalSegmentPercentage };
-  } else {
-    const total = gift + personal;
-    if (total === 0) {
-      return { giftSegmentPercentage: 0, personalSegmentPercentage: 0 };
-    } else {
-      const giftSegmentPercentage = (gift / total) * 100;
-      const personalSegmentPercentage = (personal / total) * 100;
-      return { giftSegmentPercentage, personalSegmentPercentage };
-    }
+  platform: number,
+  treemapper: number
+): {
+  platformSegmentPercentage: number;
+  treemapperSegmentPercentage: number;
+} => {
+  const fullBar = Math.max(target, platform + treemapper);
+  if (fullBar === 0) {
+    return { platformSegmentPercentage: 0, treemapperSegmentPercentage: 0 };
   }
+  return {
+    platformSegmentPercentage: (platform / fullBar) * 100,
+    treemapperSegmentPercentage: (treemapper / fullBar) * 100,
+  };
 };
 
 /**
@@ -238,6 +233,13 @@ export const aggregateProgressData = (
     (contributionStats?.areaConservedInM2.received ?? 0);
   return { treesDonated, areaRestored, areaConserved };
 };
+
+/**
+ * Trees registered in TreeMapper that the Platform does not count yet. Migrated trees are left out because the Platform already counts them as registrations.
+ */
+export const countNewTreemapperTrees = (
+  summary: TreemapperTreeSummary | null
+) => (summary ? summary.totals.trees - summary.migrated.trees : 0);
 
 /**
  * Determines whether the progress bar should be enabled based on current and target values for trees donated, area restored, and area conserved.

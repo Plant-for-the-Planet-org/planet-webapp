@@ -5,7 +5,11 @@ import ProfileCard from '../ProfileCard';
 import { ProfileLoader } from '../../../common/ContentLoaders/ProfileV2';
 import ForestProgress from '../ForestProgress';
 import CommunityContributions from '../CommunityContributions';
-import { useMyForestStore, useUserStore } from '../../../../stores';
+import {
+  useAuthStore,
+  useMyForestStore,
+  useUserStore,
+} from '../../../../stores';
 import MyContributions from '../MyContributions';
 import { useApi } from '../../../../hooks/useApi';
 import { useIsProfileReady } from '../../../../hooks/useAuthReadiness';
@@ -27,6 +31,10 @@ const ProfileLayout = () => {
   // store: action
   const setUserInfo = useMyForestStore((state) => state.setUserInfo);
   const fetchMyForest = useMyForestStore((state) => state.fetchMyForest);
+  const fetchTreemapperTrees = useMyForestStore(
+    (state) => state.fetchTreemapperTrees
+  );
+  const token = useAuthStore((state) => state.token);
   const setIsPublicProfile = useMyForestStore(
     (state) => state.setIsPublicProfile
   );
@@ -45,6 +53,10 @@ const ProfileLayout = () => {
   useEffect(() => {
     if (userSlug) fetchMyForest(getApi, getApiAuthenticated);
   }, [userSlug, fetchMyForest]);
+
+  useEffect(() => {
+    if (userSlug && token) fetchTreemapperTrees(token);
+  }, [userSlug, token, fetchTreemapperTrees]);
 
   // My forest data is always fetched fresh; clear the store on unmount since persisting it provides no caching benefit
   useEffect(() => {

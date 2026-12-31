@@ -75,6 +75,12 @@ const nextConfig = {
     LAYERS_API_ENDPOINT: process.env.LAYERS_API_ENDPOINT,
     ENABLE_EXPLORE: process.env.ENABLE_EXPLORE,
     TREEMAPPER_URL: process.env.TREEMAPPER_URL,
+    // Set TREEMAPPER_API_URL to use a TreeMapper server directly (e.g. http://localhost:3001/api). Otherwise calls go through the dashboard's proxy.
+    TREEMAPPER_API_URL:
+      process.env.TREEMAPPER_API_URL ||
+      (process.env.TREEMAPPER_URL
+        ? `${process.env.TREEMAPPER_URL}/api/server`
+        : undefined),
   },
   // Stops Next.js from writing its own block into CLAUDE.md and AGENTS.md, which this repo maintains by hand.
   agentRules: false,

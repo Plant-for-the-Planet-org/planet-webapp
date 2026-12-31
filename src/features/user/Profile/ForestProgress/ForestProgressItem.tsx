@@ -18,6 +18,7 @@ export interface ForestProgressItemProps {
   target: number;
   gift: number;
   personal: number;
+  treemapper?: number;
   profilePageType: ProfilePageType;
 }
 
@@ -27,11 +28,12 @@ const ForestProgressItem = ({
   target,
   gift,
   personal,
+  treemapper = 0,
   profilePageType,
 }: ForestProgressItemProps) => {
   const _getAchievedTarget = useMemo(
-    () => calculateGraphSegmentLengths(target, gift, personal),
-    [target, gift, personal]
+    () => calculateGraphSegmentLengths(target, gift + personal, treemapper),
+    [target, gift, personal, treemapper]
   );
 
   return (
@@ -45,14 +47,15 @@ const ForestProgressItem = ({
       )}
 
       <ProgressData
-        giftSegmentPercentage={Number(
-          _getAchievedTarget.giftSegmentPercentage.toFixed(1)
+        platformSegmentPercentage={Number(
+          _getAchievedTarget.platformSegmentPercentage.toFixed(1)
         )}
-        personalSegmentPercentage={Number(
-          _getAchievedTarget.personalSegmentPercentage.toFixed(1)
+        treemapperSegmentPercentage={Number(
+          _getAchievedTarget.treemapperSegmentPercentage.toFixed(1)
         )}
         gift={Number(gift?.toFixed(1))}
         personal={Number(personal?.toFixed(1))}
+        treemapper={treemapper}
         target={target}
         dataType={dataType}
       />

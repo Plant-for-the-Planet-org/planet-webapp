@@ -7,14 +7,16 @@ import {
 } from '../../../../../../public/assets/images/icons/ProgressBarIcons';
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
+import { clsx } from 'clsx';
 import styles from '../ForestProgress.module.scss';
 import StackedBarGraph from './StackedBarGraph';
 
 export interface ProgressDataProps {
-  giftSegmentPercentage: number;
-  personalSegmentPercentage: number;
+  platformSegmentPercentage: number;
+  treemapperSegmentPercentage: number;
   gift: number;
   personal: number;
+  treemapper: number;
   dataType: ProgressDataType;
   target: number;
 }
@@ -31,15 +33,16 @@ const ForestProgressIcon = ({ dataType }: { dataType: ProgressDataType }) => {
 };
 
 const ProgressData = ({
-  giftSegmentPercentage,
-  personalSegmentPercentage,
+  platformSegmentPercentage,
+  treemapperSegmentPercentage,
   gift,
   personal,
+  treemapper,
   dataType,
   target,
 }: ProgressDataProps) => {
   const tProfile = useTranslations('Profile.progressBar');
-  const totalAchievement = gift + personal;
+  const totalAchievement = gift + personal + treemapper;
 
   const graphLabel = useMemo(() => {
     const isTargetSet = target > 0;
@@ -83,11 +86,20 @@ const ProgressData = ({
     }
   }, [dataType, target, totalAchievement, tProfile]);
 
+  // Past the target, the full bar stands for everything achieved, so the marker moves left to where the target was reached.
+  const targetPosition =
+    target > 0 ? (target / Math.max(target, totalAchievement)) * 100 : 0;
+  // The legend shares a row with the marker, so it takes the wider side of it.
+  const isLegendBeforeMarker = targetPosition >= 50;
+  const legendWidth = isLegendBeforeMarker
+    ? targetPosition
+    : 100 - targetPosition;
+
   const graphProps = {
-    personalSegmentPercentage,
-    giftSegmentPercentage,
-    gift,
-    personal,
+    platformSegmentPercentage,
+    treemapperSegmentPercentage,
+    totalAchievement,
+    targetPosition,
     target,
   };
 
@@ -105,8 +117,20 @@ const ProgressData = ({
         <div className={styles.statisticsContainer}>
           <div className={styles.stat}>{graphLabel}</div>
           <StackedBarGraph {...graphProps} />
-          {isGiftAvailable && (
-            <div className={styles.communityReceived}>{giftLabel}</div>
+          {(isGiftAvailable || treemapper > 0) && (
+            <div
+              className={clsx(styles.sources, {
+                [styles.afterMarker]: target > 0 && !isLegendBeforeMarker,
+              })}
+              style={{ maxWidth: `calc(${legendWidth}% - 16px)` }}
+            >
+              {treemapper > 0 && (
+                <span className={styles.treemapperSource}>
+                  {tProfile('totalFromTreemapper', { quantity: treemapper })}
+                </span>
+              )}
+              {isGiftAvailable && <span>{giftLabel}</span>}
+            </div>
           )}
         </div>
       </div>
