@@ -100,6 +100,7 @@ On a deployed URL, Playwright may run several workers, but it spreads only test 
 ### Writing a test
 
 - Put specs in `e2e/tests/<page>/`.
+- Put tests that must run before others in `e2e/setup/`, named `*.setup.ts`. Each needs its own project in `playwright.config.ts`, and the projects that need it list it under `dependencies`.
 - Put helpers for one page in `e2e/support/<page>/`, split by what they do: `data.ts` for API data, `page.ts` for locators and checks on the page, `map.ts` for what the map draws.
 - Put helpers that more than one page uses at the top of `e2e/support/`, such as `map.ts` for general map tools and `testProject.ts` for the staging project the tests open. A shared helper never imports from a page folder.
 - Import `test` and `expect` from `e2e/support/fixtures.ts`, not from `@playwright/test`. The fixture fails the test on any uncaught page error.
@@ -137,9 +138,24 @@ Project markers, sites and interventions are drawn on a WebGL canvas, so they ar
 
 #### Project data and TreeMapper
 
-- `openProject` in [e2e/support/projectDetails/data.ts](e2e/support/projectDetails/data.ts) opens a project page and returns its sites and interventions as the page fetched them. Staging data changes, so take ids and names from here. Do not hard-code them.
-- Interventions come from TreeMapper, not the Planet API, so the build needs `TREEMAPPER_URL`. `.env.development` sets it for local development. Without it, the page skips the fetch, and `interventions()` fails after 30 s with a message saying so.
-- `interventions()` waits for TreeMapper only when a test calls it. Site tests do not call it, so they still pass when TreeMapper is slow or down.
+TreeMapper allows only 10 interventions requests a minute per IP, and the tests load the project page more often than that. So a full run asks TreeMapper once, and Playwright answers every other interventions request itself.
+
+| Playwright project | Tests | Interventions |
+|---|---|---|
+| `interventions-setup` | [e2e/setup/interventions.setup.ts](e2e/setup/interventions.setup.ts) | One real request. Checks the response and saves it in `test-results/interventions/`. |
+| `chromium-interventions` | `intervention-*.spec.ts` | The saved response. Runs after the setup, and is skipped if the setup fails. |
+| `chromium` | Everything else | One fake intervention on project pages. Does not need TreeMapper. |
+
+- Staging data changes, so take ids and names from the two helpers in [e2e/support/projectDetails/data.ts](e2e/support/projectDetails/data.ts). Do not hard-code them.
+- `openProject` opens a project page with one fake intervention and returns its sites. With an empty list, the app would switch to the satellite map.
+- `openProjectWithInterventions` also returns the saved interventions. Use it only in files named `intervention-*.spec.ts`, because only those wait for the setup.
+- Do not add `page.route` to the setup. Playwright would then answer the CORS preflight itself, and a CORS error on the real site would go unnoticed.
+- When TreeMapper answers 429, the setup asks again every 15 s for up to 2 minutes. TreeMapper does not say how long to wait. In CI, a failed setup is tried up to three times, each with its own 2 minutes.
+- The setup fails when TreeMapper takes more than 60 s to finish its answer.
+- Setup retries and CI shards each make their own real requests.
+- `--no-deps` skips the setup, so the intervention tests fail with a message saying the file is missing.
+- In UI mode, run `interventions-setup` first. UI mode keeps the saved file between runs, so run the setup again when you need fresh data.
+- Interventions come from TreeMapper, not the Planet API, so the build needs `TREEMAPPER_URL`. `.env.development` sets it for local development. Without it, the page skips the fetch, and the setup fails after 30 s with a message saying so.
 
 ### In CI
 
